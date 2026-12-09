@@ -784,6 +784,389 @@
   }
 
   /* the DOM around the counter: keyboard buttons, the hover label, the box-out panel */
+  /* =========================================================
+     HOME hero: league night. The shop's play table, the real coming events dealt as cards,
+     prize boxes along the back, dice that roll. One WebGL stage.
+     ========================================================= */
+  var DOWS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], EVC = ['#4163E5', '#9410F9', '#0e9f6e', '#e0582b', '#d4a20b'];
+  function evInfo(e) {
+    var d = new Date(e.day + 'T12:00:00'), isT = e.day === E.todayISO(), m = ((e.note || '').match(/https?:\/\/(?:www\.)?melee\.gg\S*/i) || [])[0];
+    return { when: (isT ? 'Today' : DOWS[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate()), time: e.time, title: e.title, game: e.game || '', href: m ? m.replace(/[).,]+$/, '') : 'events.html?view=list', melee: !!m, start: e.start };
+  }
+  function texWood(T) {
+    if (TX.wood) return TX.wood;
+    var t = canvasTex(T, 512, 512, function (x, w, h) {
+      x.fillStyle = '#5a3a22'; x.fillRect(0, 0, w, h);
+      for (var i = 0; i < 90; i++) { var y = Math.random() * h; x.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '30,16,6' : '140,96,60') + ',' + (0.05 + Math.random() * 0.12).toFixed(2) + ')'; x.fillRect(0, y, w, 1 + Math.random() * 3); }
+      for (var k = 0; k < 4; k++) { x.fillStyle = 'rgba(20,10,4,.5)'; x.fillRect(0, k * 128, w, 2); }
+    });
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(5, 3); return (TX.wood = t);
+  }
+  function texMat(T, wake) {
+    var img = new Image(), t = canvasTex(T, 1600, 900, function () {});
+    var paint = function () {
+      var c = t.image, x = c.getContext('2d'), w = c.width, h = c.height;
+      var g = x.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, w * 0.62); g.addColorStop(0, '#3f5ae8'); g.addColorStop(0.55, '#2433a8'); g.addColorStop(1, '#101a5e');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      if (img.naturalWidth) { x.globalAlpha = 0.16; var lw = w * 0.34, lh = lw * img.naturalHeight / img.naturalWidth; x.drawImage(img, (w - lw) / 2, (h - lh) / 2, lw, lh); x.globalAlpha = 1; }
+      x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 3;
+      var zone = function (zx, zy, zw, zh) { x.beginPath(); if (x.roundRect) x.roundRect(zx, zy, zw, zh, 14); else x.rect(zx, zy, zw, zh); x.stroke(); };
+      for (var i = 0; i < 5; i++) { zone(250 + i * 190, 70, 150, 210); zone(250 + i * 190, h - 280, 150, 210); }
+      zone(70, 70, 150, 210); zone(w - 220, h - 280, 150, 210);
+      x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '700 34px Inter, system-ui, sans-serif'; x.textAlign = 'center';
+      x.fillText('Elite 4 league night  ·  Gibsonia, PA', w / 2, h / 2 + 12);
+      x.strokeStyle = 'rgba(107,223,243,.7)'; x.lineWidth = 6; x.strokeRect(14, 14, w - 28, h - 28);
+      t.needsUpdate = true; if (wake) wake(100);
+    };
+    img.onload = paint; img.src = E.asset + 'logo-crop.png'; paint();
+    return t;
+  }
+  function texEvCard(T, ev, col) {
+    return canvasTex(T, 360, 504, function (x, w, h) {
+      x.fillStyle = '#0b1440'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#fbfaf5'; x.fillRect(10, 10, w - 20, h - 20);
+      x.fillStyle = col; x.fillRect(10, 10, w - 20, 150);
+      x.fillStyle = '#fff'; x.textBaseline = 'top'; x.font = '800 54px Inter, system-ui, sans-serif'; x.fillText(ev.when, 32, 32);
+      x.font = '600 34px Inter, system-ui, sans-serif'; x.fillText(ev.time, 32, 100);
+      x.fillStyle = '#0b1440'; x.font = '800 36px Inter, system-ui, sans-serif';
+      var words = ev.title.split(' '), line = '', y = 190;
+      words.forEach(function (wd) { var tl = line ? line + ' ' + wd : wd; if (x.measureText(tl).width > w - 64 && line) { if (y < 330) x.fillText(line, 32, y); line = wd; y += 46; } else line = tl; });
+      if (y < 330) x.fillText(line, 32, y);
+      x.fillStyle = '#4b5578'; x.font = '600 26px Inter, system-ui, sans-serif'; x.fillText(ev.game.slice(0, 22), 32, h - 110);
+      x.fillStyle = col; x.font = '700 26px Inter, system-ui, sans-serif'; x.fillText(ev.melee ? 'Sign up on melee.gg' : 'In store', 32, h - 70);
+    });
+  }
+  function dieMats(T) {
+    if (TX.die) return TX.die;
+    var face = function (n) {
+      return new T.MeshStandardMaterial({ roughness: 0.35, map: canvasTex(T, 128, 128, function (x, w) {
+        x.fillStyle = '#f5f3ec'; x.fillRect(0, 0, w, w); x.fillStyle = '#0b1440';
+        var P = { 1: [[64, 64]], 2: [[34, 34], [94, 94]], 3: [[30, 30], [64, 64], [98, 98]], 4: [[34, 34], [94, 34], [34, 94], [94, 94]], 5: [[32, 32], [96, 32], [64, 64], [32, 96], [96, 96]], 6: [[34, 28], [94, 28], [34, 64], [94, 64], [34, 100], [94, 100]] }[n];
+        P.forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], n === 1 ? 17 : 12, 0, 7); x.fill(); });
+      }) });
+    };
+    return (TX.die = [face(1), face(6), face(2), face(5), face(3), face(4)]);
+  }
+  var UPS = [[0, 0, Math.PI / 2], [0, 0, -Math.PI / 2], [0, 0, 0], [Math.PI, 0, 0], [-Math.PI / 2, 0, 0], [Math.PI / 2, 0, 0]];
+
+  function tableView(en, list, host, ui) {
+    var T = en.T, r = en.renderer, scene = new T.Scene(), cam = new T.PerspectiveCamera(34, 1.8, 0.05, 40);
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    var byKey = {}; list.forEach(function (m) { byKey[m.key] = m; });
+    scene.add(new T.HemisphereLight(0xdfe6ff, 0x2a1a10, 1.35));
+    var sun = new T.DirectionalLight(0xfff2de, 2.4); sun.position.set(-0.8, 3.2, 1.4); sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048); var sc = sun.shadow.camera; sc.left = -2.6; sc.right = 2.6; sc.top = 2; sc.bottom = -2; sc.near = 0.5; sc.far = 7; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.01;
+    scene.add(sun);
+    var rim = new T.DirectionalLight(0x9db4ff, 0.6); rim.position.set(2, 1.2, -2); scene.add(rim);
+    var table = new T.Mesh(new T.PlaneGeometry(12, 7), new T.MeshStandardMaterial({ map: texWood(T), roughness: 0.7 }));
+    table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
+    var mat = new T.Mesh(new T.PlaneGeometry(2.9, 1.63), new T.MeshStandardMaterial({ map: texMat(T, en.wake), roughness: 0.9 }));
+    mat.rotation.x = -Math.PI / 2; mat.position.set(0.15, 0.003, -0.05); mat.receiveShadow = true; scene.add(mat);
+
+    var items = [], pick = [], dice = [];
+    var add = function (it) { it.obj.traverse(function (o) { o.__item = it; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); items.push(it); pick.push(it.obj); return it; };
+
+    /* prize boxes along the back of the table */
+    [['dri_box', 0.42, -1.12, -1.0, 0.3], ['pre_etb', 0.44, -0.52, -1.05, 0.12], ['lor_hyp', 0.4, 0.08, -1.02, 0], ['mtg_ava', 0.38, 0.66, -1.04, -0.1], ['bt', 0.34, 1.32, -1.0, -0.35]].forEach(function (b) {
+      var m = byKey[b[0]]; if (!m || !m.p) return;
+      var obj = M.product(T, m, b[1], en), holder = new T.Group(); holder.add(obj);
+      holder.position.set(b[2], 0, b[3]); obj.rotation.y = b[4]; scene.add(holder);
+      add({ kind: 'box', p: m.p, m: m, obj: obj, holder: holder, home: holder.position.clone(), yaw: b[4], box: m.kind === 'box', t: 0, goal: 0, lift: 0 });
+    });
+
+    /* the coming events, dealt from the deck */
+    var nowS = E.nowISO().slice(0, 16), evs = E.events(E.todayISO(), E.addDays(E.todayISO(), 21)).filter(function (e) { return e.start >= nowS; }).slice(0, 5).map(evInfo);
+    var CW = 0.27, CHt = 0.378, deck = new T.Vector3(1.6, 0, 0.02);
+    var back = new T.MeshStandardMaterial({ color: 0x0b1440, roughness: 0.6 }), edge = new T.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.8 });
+    var pile = new T.Mesh(new T.BoxGeometry(CW, 0.05, CHt), [edge, edge, back, back, edge, edge]); pile.position.set(deck.x, 0.025, deck.z); pile.rotation.y = 0.12; pile.castShadow = true; scene.add(pile);
+    evs.forEach(function (ev, i) {
+      var face = new T.MeshStandardMaterial({ map: texEvCard(T, ev, EVC[i % EVC.length]), roughness: 0.55 });
+      var card = new T.Mesh(new T.BoxGeometry(CW, 0.004, CHt), [edge, edge, face, back, edge, edge]);
+      var holder = new T.Group(); holder.add(card); scene.add(holder);
+      var n = evs.length, x = 0.66 + (i - (n - 1) / 2) * 0.31, yaw = (i - (n - 1) / 2) * -0.06 + (i % 2 ? 0.03 : -0.02);
+      add({ kind: 'ev', ev: ev, obj: card, holder: holder, home: new T.Vector3(x, 0.003 + i * 0.0006, 0.1 + Math.abs(i - (n - 1) / 2) * 0.03), yaw: yaw, deal: RM ? 1 : 0, delay: 0.5 + i * 0.16, t: 0, goal: 0, lift: 0 });
+    });
+
+    /* dice */
+    [[1.28, -0.4], [1.45, -0.32]].forEach(function (p, i) {
+      var g = new T.Mesh(new T.BoxGeometry(0.075, 0.075, 0.075), dieMats(T)), holder = new T.Group(); holder.add(g); scene.add(holder);
+      var it = add({ kind: 'die', obj: g, holder: holder, home: new T.Vector3(p[0], 0.0375, p[1]), t: 1, goal: 0, lift: 0, roll: RM ? 1 : -0.9 - i * 0.12 });
+      it.face = UPS[(i * 3 + 2) % 6]; it.yaw = i * 0.5; dice.push(it);
+    });
+    var rollDice = function () {
+      dice.forEach(function (d, i) {
+        d.face = UPS[Math.floor(Math.random() * 6)]; d.yaw = Math.random() * 6.28;
+        d.spin = [(Math.random() * 2 + 2) * Math.PI, (Math.random() - 0.5) * 2 * Math.PI, (Math.random() * 2 + 1) * Math.PI];
+        d.from = new T.Vector3(d.home.x - 0.35 - i * 0.06, 0.32, d.home.z + 0.1); d.roll = RM ? 1 : -i * 0.08;
+      });
+      en.wake(1800);
+    };
+    dice.forEach(function (d, i) { d.spin = [3 * Math.PI, Math.PI, 2 * Math.PI]; d.from = new T.Vector3(d.home.x - 0.35 - i * 0.06, 0.32, d.home.z + 0.1); });
+
+    var view = { host: host, scene: scene, cam: cam, ready: false, items: items };
+    var geo = { ph: false, D: 2, H: 1.6, cx: 0.1, cz: 0 };
+    view.resize = function (W, H) {
+      var a = W / H, ph = a < 1.1, k = clamp(1.75 / a, 0.85, 1.25); cam.fov = ph ? 40 : 34;
+      geo = ph ? { ph: true, cx: 0.5, cz: 0.2, D: 2.9, H: 1.45, lz: 0.28 } : { ph: false, cx: 0.32, cz: -0.2, D: 2.25 * k, H: 1.35 * k, lz: -0.55 };
+    };
+    var open = null, nx = 0, ny = 0, px = 0, py = 0, t0 = -1, hot = null;
+    view.open = function (it) {
+      if (it.kind === 'die') { rollDice(); return; }
+      if (open === it) return; if (open) open.goal = 0;
+      open = it; it.goal = 1; if (RM) it.t = 1; ui.show(it); en.wake(1500);
+    };
+    view.close = function () { if (!open) return; open.goal = 0; if (RM) open.t = 0; open = null; ui.hide(); en.wake(1500); };
+    view.isOpen = function () { return !!open; };
+    view.current = function () { return open; };
+    view.light = function (it) { hot = it; en.wake(400); };
+    view.next = evs[0] || null;
+
+    var tmpE = new T.Euler();
+    view.frame = function (dt, now) {
+      if (t0 < 0) t0 = now; var s = (now - t0) / 1000, busy = !RM || s < 5;
+      if (!RM) { px += (nx - px) * Math.min(1, dt * 4); py += (ny - py) * Math.min(1, dt * 4); }
+      items.forEach(function (it) {
+        var g = it.goal || 0;
+        if (it.kind !== 'die' && it.t !== g) { it.t = g > it.t ? Math.min(g, it.t + dt / 0.65) : Math.max(g, it.t - dt / 0.5); busy = true; }
+        var lt = (it === hot && !open) ? 1 : 0; if (it.lift !== lt) { it.lift += (lt - it.lift) * Math.min(1, dt * 10); if (Math.abs(lt - it.lift) < 0.01) it.lift = lt; busy = true; }
+        var e = ease(it.t);
+        if (it.kind === 'box') {
+          it.holder.position.set(it.home.x + (geo.cx - it.home.x) * 0.25 * e, it.home.y + 0.02 * it.lift + 0.04 * e, it.home.z + 0.75 * e);
+          it.obj.rotation.y = it.yaw * (1 - e) + e * ((it.box ? -0.5 : -0.3) + (RM ? 0 : Math.sin(s * 0.7) * 0.12));
+        } else if (it.kind === 'ev') {
+          if (s < it.delay && !RM) { it.holder.visible = false; busy = true; return; }
+          if (it.deal < 1) { it.deal = Math.min(1, it.deal + dt / 0.55); busy = true; }
+          it.holder.visible = true;
+          var k = ease(it.deal), hx = deck.x + (it.home.x - deck.x) * k, hz = deck.z + (it.home.z - deck.z) * k, hy = 0.06 + (it.home.y - 0.06) * k + Math.sin(k * Math.PI) * 0.12;
+          var ux = (geo.cx - 0.12 - it.home.x) * e;
+          it.holder.position.set(hx + ux, hy + 0.3 * e + 0.025 * it.lift, hz - 0.05 * e);
+          it.holder.rotation.set(e * 1.05, (it.yaw + (1 - k) * 1.4) * (1 - e), 0);
+        } else {
+          if (it.roll < 1) { it.roll = Math.min(1, it.roll + dt / 1.1); busy = true; }
+          var rr = clamp(it.roll, 0, 1), b = 1 - rr, f = it.from || it.home;
+          var bounce = Math.abs(Math.sin(rr * Math.PI * 2.5)) * Math.pow(b, 1.6) * 0.22;
+          it.holder.position.set(f.x + (it.home.x - f.x) * ease(rr), it.home.y + bounce + 0.015 * it.lift, f.z + (it.home.z - f.z) * ease(rr));
+          var sp = Math.pow(b, 2);
+          tmpE.set(it.face[0] + it.spin[0] * sp, it.yaw + it.spin[1] * sp, it.face[2] + it.spin[2] * sp, 'YXZ');
+          it.holder.rotation.copy(tmpE);
+        }
+      });
+      var sway = RM ? 0 : Math.sin(s * 0.16) * 0.06;
+      var fo = open ? ease(open.t) : 0;
+      cam.position.set(geo.cx + sway + px * 0.18, geo.H - py * 0.08 - 0.15 * fo, geo.cz + geo.D - 0.2 * fo);
+      cam.lookAt(geo.cx + sway * 0.5 + px * 0.05, 0.05 + 0.1 * fo, geo.lz + 0.1 * fo);
+      return busy;
+    };
+    view.after = function () { ui.tick(view); if (open || ui.closing()) ui.place(open ? view.rect(open) : null); };
+    view.rect = function (it) {
+      var b = new T.Box3().setFromObject(it.obj), xs = [], ys = [], v = new T.Vector3();
+      for (var i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z); var p = en.project(v); xs.push(p.x); ys.push(p.y); }
+      return { l: Math.min.apply(0, xs), r: Math.max.apply(0, xs), t: Math.min.apply(0, ys), b: Math.max.apply(0, ys) };
+    };
+
+    host.style.touchAction = 'pan-y';
+    host.addEventListener('pointermove', function (e) {
+      if (!en.is(view) || e.pointerType !== 'mouse') return;
+      var b = host.getBoundingClientRect(); nx = (e.clientX - b.left) / b.width * 2 - 1; ny = (e.clientY - b.top) / b.height * 2 - 1;
+      var h = en.pick(e, pick)[0], it = (h && h.object.__item) || null;
+      if (it !== hot) { hot = it; host.style.cursor = it ? 'pointer' : ''; }
+      en.wake(400);
+    });
+    host.addEventListener('pointerleave', function () { nx = ny = 0; hot = null; host.style.cursor = ''; en.wake(600); });
+    var down = null;
+    host.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; });
+    host.addEventListener('pointerup', function (e) {
+      if (!down || !en.is(view)) { down = null; return; }
+      var d = down; down = null;
+      if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 10) return;
+      var h = en.pick(e, pick)[0], it = h && h.object.__item;
+      if (open) { if (it !== open) ui.putBack(); return; }
+      if (!it) return;
+      ui.opener(null); view.open(it);
+    });
+    en.loaded(scene).then(function () { view.ready = true; en.wake(300); });
+    return view;
+  }
+
+  /* =========================================================
+     HOME hero, variant "podium" (?hero=podium): three white podiums in a bright studio,
+     real boxes drop in and turn, next set every 6 s.
+     ========================================================= */
+  var POD_SETS = [['lor_hyp', 'dri_box', 'mtg_ava'], ['ua_jjk', 'abyss', 'rb_rad'], ['ygo', 'sw_hw', 'ga']];
+  var POD = [{ x: -1.2, h: 0.3, ph: 0.86, spd: 0.92 }, { x: 0, h: 0.45, ph: 1.08, spd: 1 }, { x: 1.2, h: 0.18, ph: 0.86, spd: 1.08 }];
+  function texSweep(T) {
+    return canvasTex(T, 4, 512, function (x, w, h) {
+      var g = x.createLinearGradient(0, h, 0, 0);
+      g.addColorStop(0, '#1b2a7a'); g.addColorStop(0.3, '#3a55c8'); g.addColorStop(0.42, '#b9c8ff'); g.addColorStop(0.62, '#eef2ff'); g.addColorStop(1, '#ffffff');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    });
+  }
+  function sweepGeo(T) {
+    var pts = [], i, R = 1.3;
+    for (i = 0; i <= 10; i++) pts.push([0, 7 - i * 0.8]);
+    for (i = 1; i <= 16; i++) { var a = i / 16 * Math.PI / 2; pts.push([R - R * Math.cos(a), -1 - R * Math.sin(a)]); }
+    for (i = 1; i <= 8; i++) pts.push([R + i * 1.4, -1 - R]);
+    var len = [0]; for (i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    var L = len[len.length - 1], pos = [], uv = [], idx = [], W = 40;
+    pts.forEach(function (p, k) { [-W / 2, W / 2].forEach(function (x, s) { pos.push(x, p[0], p[1]); uv.push(s, len[k] / L); }); });
+    for (i = 0; i < pts.length - 1; i++) { var a0 = i * 2; idx.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  }
+  function podLabel(T) {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 160;
+    var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    t.set = function (txt) { var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.fillStyle = '#0b1240'; x.font = '800 96px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; var s = txt; while (x.measureText(s).width > 980 && s.length > 3) s = s.slice(0, -1); x.fillText(s, 512, 84); t.needsUpdate = true; };
+    return t;
+  }
+
+  function podiumView(en, list, host, ui) {
+    var T = en.T, r = en.renderer, scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1.8, 0.1, 60);
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    var byKey = {}; list.forEach(function (m) { byKey[m.key] = m; });
+    scene.add(new T.HemisphereLight(0xffffff, 0x8090c8, 1.9));
+    var key = new T.DirectionalLight(0xffffff, 2.6); key.position.set(2.5, 5, 6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+    var kc = key.shadow.camera; kc.left = -4; kc.right = 4; kc.top = 4; kc.bottom = -2; kc.near = 1; kc.far = 20; key.shadow.bias = -0.0006; key.shadow.radius = 6; scene.add(key);
+    var fill = new T.DirectionalLight(0xdfe7ff, 1.2); fill.position.set(-5, 2.5, 4); scene.add(fill);
+    var rim = new T.DirectionalLight(0xffffff, 1.4); rim.position.set(0, 4, -4); scene.add(rim);
+    var sweep = new T.Mesh(sweepGeo(T), new T.MeshStandardMaterial({ map: texSweep(T), roughness: 0.95 })); sweep.receiveShadow = true; scene.add(sweep);
+
+    var white = new T.MeshStandardMaterial({ color: 0xf7f8fc, roughness: 0.45 }), blue = new T.MeshStandardMaterial({ color: 0x4163E5, roughness: 0.4, emissive: 0x10206a });
+    var group = new T.Group(); scene.add(group);
+    var slots = POD.map(function (d) {
+      var R = 0.5, g = new T.Group(); g.position.set(d.x, 0, 0); group.add(g);
+      var cyl = new T.Mesh(new T.CylinderGeometry(R, R, d.h, 72), white); cyl.position.y = d.h / 2; cyl.castShadow = cyl.receiveShadow = true; g.add(cyl);
+      var band = new T.Mesh(new T.CylinderGeometry(R + 0.004, R + 0.004, 0.018, 72, 1, true), blue); band.position.y = d.h - 0.012; g.add(band);
+      var lt = podLabel(T), lab = new T.Mesh(new T.CylinderGeometry(R + 0.003, R + 0.003, Math.min(0.16, d.h * 0.55), 48, 1, true, -0.95, 1.9), new T.MeshBasicMaterial({ map: lt, transparent: true, toneMapped: false }));
+      lab.position.y = d.h * 0.48; g.add(lab);
+      var ring = new T.Mesh(new T.RingGeometry(0.3, 0.42, 64), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: 2, depthWrite: false, toneMapped: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = d.h + 0.004; g.add(ring);
+      var hold = new T.Group(); hold.position.y = d.h; g.add(hold);
+      return { d: d, g: g, hold: hold, ring: ring, label: lt, cur: null, old: null, t: 1, out: 1, off: 0, osc: 0 };
+    });
+    var setI = 0, lastSet = 0, paused = false, held = false, dragS = null;
+    var build = function (k, slot) {
+      var m = byKey[k]; if (!m || !m.p) return null;
+      var obj = M.product(T, m, slot.d.ph, en), u = obj.userData;
+      if (u.w > 1.1) { obj = M.product(T, m, slot.d.ph * 1.1 / u.w, en); u = obj.userData; }
+      obj.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } o.__slot = slot; });
+      return { m: m, p: m.p, obj: obj, box: m.kind === 'box' };
+    };
+    var showSet = function (i, instant) {
+      setI = (i + POD_SETS.length) % POD_SETS.length; lastSet = performance.now();
+      POD_SETS[setI].forEach(function (k, j) {
+        var s = slots[j], it = build(k, s);
+        if (s.old) s.hold.remove(s.old.obj);
+        if (instant && s.cur) { s.hold.remove(s.cur.obj); s.old = null; } else s.old = s.cur;
+        s.cur = it; if (it) s.hold.add(it.obj);
+        s.out = s.old ? 0 : 1; s.t = instant || RM ? 1 : 0; s.delay = j * 0.15 + (s.old ? 0.42 : 0); s.off = 0; s.osc = 0;
+        if (RM && s.old) { s.hold.remove(s.old.obj); s.old = null; }
+        s.label.set(it ? E.gameName(it.p.game) : '');
+      });
+      ui.set(slots.map(function (s) { return s.cur; }), setI, POD_SETS.length);
+      en.wake(2500);
+    };
+    var view = { host: host, scene: scene, cam: cam, ready: false, slots: slots };
+    var geo = { D: 6, ly: 1, cx: 0 };
+    view.resize = function (W, H) {
+      var a = W / H, ph = a < 1.1, tan = Math.tan(15 * Math.PI / 180); cam.fov = 30;
+      if (ph) { var visW = 4.05, visH = visW / a; geo = { ph: true, D: visH / (2 * tan), ly: 0.66 * visH / 2, cx: 0 }; }
+      else { var vH = 2.85 * clamp(1.75 / a, 0.9, 1.2), vW = vH * a; geo = { ph: false, D: vH / (2 * tan), ly: 0.98, cx: -0.12 * vW }; }
+    };
+    view.frame = function (dt, now) {
+      if (!RM && !paused && !held && view.ready && now - lastSet > 6000) showSet(setI + 1);
+      slots.forEach(function (s, j) {
+        if (s.old) {
+          s.out = Math.min(1, s.out + dt / 0.5); var e = ease(s.out);
+          s.old.obj.position.set(e * 6, e * 0.35, 0); if (s.out >= 1) { s.hold.remove(s.old.obj); s.old = null; }
+        }
+        if (!s.cur) return;
+        var o = s.cur.obj;
+        if (s.t < 1) {
+          s.delay -= dt;
+          if (s.delay > 0) o.visible = false;
+          else {
+            o.visible = true; s.t = Math.min(1, s.t + dt / 0.7);
+            var k = s.t, fall = clamp(k / 0.55, 0, 1), y = 2.6 * (1 - fall * fall), sq = k > 0.55 ? Math.sin(clamp((k - 0.55) / 0.45, 0, 1) * Math.PI) * Math.exp(-(k - 0.55) * 4) : 0;
+            o.position.set(0, y, 0); o.scale.set(1 + sq * 0.09, 1 - sq * 0.13, 1 + sq * 0.09);
+            if (k > 0.55) { var rk = clamp((k - 0.55) / 0.45, 0, 1); s.ring.material.opacity = 0.9 * (1 - rk); s.ring.scale.setScalar(1 + rk * 0.9); }
+          }
+        } else { o.visible = true; o.position.set(0, 0, 0); o.scale.set(1, 1, 1); s.ring.material.opacity = 0; }
+        /* the cut-outs are photos of the real box: rock gently so the art always faces out */
+        if (RM) { o.rotation.y = -0.22; return; }
+        if (dragS !== s) s.off += (0 - s.off) * Math.min(1, dt * 2.2);
+        if (s.t >= 1) s.osc += dt * s.d.spd * 0.55;
+        o.rotation.y = Math.sin(s.osc - 0.6) * 0.3 + s.off;
+      });
+      cam.position.set(geo.cx, geo.ly, geo.D); cam.lookAt(geo.cx, geo.ly, 0);
+      return true;
+    };
+    view.after = function () {
+      var v = new T.Vector3();
+      ui.place(slots.map(function (s) { s.g.getWorldPosition(v); v.z += 0.5; return en.project(v); }));
+    };
+    view.go = function (d) { showSet(setI + d, RM); };
+    view.pause = function (p) { paused = p; lastSet = performance.now(); };
+    view.hold = function (h) { held = h; if (!h) lastSet = performance.now(); };
+    view.isPaused = function () { return paused; };
+
+    host.style.touchAction = 'pan-y';
+    var down = null, targets = function () { return slots.map(function (s) { return s.cur ? s.cur.obj : s.g; }); };
+    host.addEventListener('pointerdown', function (e) {
+      if (!en.is(view)) return;
+      var h = en.pick(e, targets())[0];
+      down = { x: e.clientX, y: e.clientY, lx: e.clientX, s: h ? h.object.__slot : null, type: e.pointerType };
+      if (down.s && e.pointerType === 'mouse') { dragS = down.s; try { host.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } }
+    });
+    host.addEventListener('pointermove', function (e) {
+      if (!down) {
+        if (e.pointerType === 'mouse' && en.is(view)) { var h = en.pick(e, targets())[0]; host.style.cursor = h && h.object.__slot ? 'grab' : ''; }
+        return;
+      }
+      var dx = e.clientX - down.lx; down.lx = e.clientX;
+      if (dragS && !RM) dragS.off = clamp(dragS.off + dx * 0.012, -0.9, 0.9);
+    });
+    host.addEventListener('pointerup', function (e) {
+      if (!down) return; var d = down; down = null; var s = dragS; dragS = null;
+      var tdx = e.clientX - d.x, tdy = e.clientY - d.y;
+      if (d.type !== 'mouse' && Math.abs(tdx) > 45 && Math.abs(tdx) > Math.abs(tdy) * 1.3) { view.go(tdx < 0 ? 1 : -1); return; }
+      if (Math.abs(tdx) + Math.abs(tdy) < 8 && d.s && d.s.cur) { location.href = 'product.html?h=' + encodeURIComponent(d.s.cur.p.h); return; }
+      
+    });
+    host.addEventListener('pointercancel', function () { down = null; dragS = null; });
+    host.addEventListener('mouseenter', function () { view.hold(true); }); host.addEventListener('mouseleave', function () { view.hold(false); });
+    showSet(0, true);
+    if (!RM) slots.forEach(function (s, j) { s.t = 0; s.delay = 0.35 + j * 0.15; });
+    en.loaded(scene).then(function () { view.ready = true; lastSet = performance.now(); en.wake(300); });
+    return view;
+  }
+
+  function initPodium(hero, host, en, list) {
+    hero.classList.add('pod');
+    var h1 = $('#h-case'); if (h1) h1.textContent = 'Sealed cards, straight from our shelves';
+    var hint = $('#flHint'); if (hint) hint.textContent = 'Drag a box to spin it. Click it for the details.';
+    var tags = document.createElement('div'); tags.className = 'pd-tags';
+    var ctl = document.createElement('div'); ctl.className = 'pd-ctl';
+    ctl.innerHTML = '<button type="button" data-d="-1" aria-label="Previous set"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><button type="button" class="pp" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="pa" d="M7 4v12M13 4v12"/><path class="pl" d="M7 4l9 6-9 6z"/></svg></button><span aria-live="polite"></span><button type="button" data-d="1" aria-label="Next set"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>';
+    hero.appendChild(tags); hero.appendChild(ctl);
+    var ui = {
+      set: function (its, i, n) {
+        tags.innerHTML = its.map(function (it) { return it ? '<a class="pd-tag" href="product.html?h=' + encodeURIComponent(it.p.h) + '"><b>' + esc(E.short(it.p)) + '</b><span>' + money(it.p.price) + '</span></a>' : '<span></span>'; }).join('');
+        $('span', ctl).textContent = 'Set ' + (i + 1) + ' of ' + n;
+      },
+      place: function (pts) { $$('.pd-tag', tags).forEach(function (t, i) { var p = pts[i]; if (p) t.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y + 14) + 'px) translateX(-50%)'; }); }
+    };
+    var view = podiumView(en, list, host, ui);
+    en.add(view); V.counter = view;
+    ctl.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('pp')) { var p = !view.isPaused(); view.pause(p); ctl.classList.toggle('paused', p); b.setAttribute('aria-label', p ? 'Play' : 'Pause'); }
+      else view.go(+b.getAttribute('data-d'));
+    });
+    hero.addEventListener('focusin', function () { view.hold(true); }); hero.addEventListener('focusout', function () { view.hold(false); });
+    if (RM) ctl.classList.add('paused');
+  }
+
   function initCounter() {
     var stage = $('#ctr'); if (!stage) return;
     var host = $('#ctrGl', stage), hero = $('#case') || stage;
@@ -791,15 +1174,26 @@
       engine().then(function (r) {
         if (!r.en) { stage.classList.add('no-gl'); return; }
         var en = r.en;
+        if (new URLSearchParams(location.search).get('hero') !== 'table') { initPodium(hero, host, en, r.list); return; }
         var keys = document.createElement('div'); keys.className = 'ctr-keys';
         var panel = document.createElement('div'); panel.className = 'ctr-panel fl-tag'; panel.hidden = true;
-        panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Box taken off the shelf');
+        panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Picked up from the table');
         stage.appendChild(keys); hero.appendChild(panel);
-        var opener = null, btns = [], shut = 0;
+        var opener = null, btns = [], shut = 0, lastTick = 0, nextEl = document.createElement('a');
+        nextEl.className = 'tb-next'; nextEl.href = 'events.html'; nextEl.hidden = true; hero.appendChild(nextEl);
         var ui = {
           opener: function (b) { opener = b; },
           show: function (it) {
             var p = it.p;
+            if (it.kind === 'ev') {
+              var v = it.ev;
+              panel.innerHTML = '<p class="g">' + esc(v.when + ', ' + v.time) + '</p><h3 id="ctrT" tabindex="-1">' + esc(v.title) + '</h3><p class="gm">' + esc(v.game) + '</p>' +
+                '<div class="acts"><a class="btn" href="' + esc(v.href) + '"' + (v.melee ? ' target="_blank" rel="noopener"' : '') + '>' + (v.melee ? 'Sign up' : 'Details') + '</a><a class="btn line" href="events.html">All events</a></div>' +
+                '<button class="x" type="button" data-a="close" aria-label="Put the card back">' + X + '</button>';
+              panel.hidden = false; hero.classList.add('opened'); shut = 0;
+              requestAnimationFrame(function () { panel.classList.add('on'); var t = $('#ctrT', panel); if (t) t.focus({ preventScroll: true }); });
+              return;
+            }
             panel.innerHTML = '<p class="g">' + esc(E.gameName(p.game)) + '</p><h3 id="ctrT" tabindex="-1">' + esc(E.short(p)) + '</h3><p class="pr">' + money(p.price) + '</p>' +
               '<div class="acts"><button class="btn" type="button" data-a="add">Add to cart</button><a class="btn line" href="product.html?h=' + encodeURIComponent(p.h) + '">View</a></div>' +
               '<button class="x" type="button" data-a="close" aria-label="Put it back on the shelf">' + X + '</button>';
@@ -815,12 +1209,19 @@
             var y = clamp((rc.t + rc.b) / 2 - ph / 2, 96, hero.clientHeight - ph - 16);
             panel.style.transform = 'translate(' + Math.round(clamp(x, 16, W - pw - 16)) + 'px,' + Math.round(y) + 'px)';
           },
-          putBack: function () { putBack(); }
+          putBack: function () { putBack(); },
+          tick: function (vw) {
+            var now = Date.now(); if (now - lastTick < 1000 || !vw.next) return; lastTick = now;
+            var ms = new Date(vw.next.start).getTime() - now, txt;
+            if (ms <= 0) txt = 'On now'; else { var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); txt = 'Starts in ' + (d ? d + ' d ' : '') + (d || h ? h + ' h ' : '') + (m % 60) + ' min'; }
+            nextEl.innerHTML = '<span>Next at the table</span><b>' + esc(vw.next.title) + '</b><small>' + esc(vw.next.when + ', ' + vw.next.time) + '. ' + txt + '</small>';
+            nextEl.hidden = false;
+          }
         };
-        var view = shelfView(en, r.list, host, ui);
+        var view = tableView(en, r.list, host, ui);
         en.add(view);
         V.counter = view;
-        keys.innerHTML = view.items.map(function (it, i) { return '<button type="button" data-i="' + i + '">Take down from the shelf: ' + esc(E.short(it.p)) + ', ' + money(it.p.price) + '</button>'; }).join('');
+        keys.innerHTML = view.items.map(function (it, i) { return '<button type="button" data-i="' + i + '">' + (it.kind === 'ev' ? 'Event card: ' + esc(it.ev.title + ', ' + it.ev.when + ' ' + it.ev.time) : it.kind === 'die' ? 'Roll the dice' : 'Take off the table: ' + esc(E.short(it.p)) + ', ' + money(it.p.price)) + '</button>'; }).join('');
         btns = $$('button', keys);
         btns.forEach(function (b, i) {
           var it = view.items[i];
@@ -844,7 +1245,7 @@
           putBack(); V.add(it.p.h, 1, null);
         });
         var hint = $('#flHint');
-        if (hint) hint.textContent = RM ? 'Tap or click a box to take it off the shelf.' : M.coarse ? 'Tap a box to light it, tap again to take it down.' : 'Your pointer is the flashlight. Click a lit box to take it down.';
+        if (hint) hint.textContent = 'Pick up an event card or a prize box, or roll the dice.';
         if (STILL) window.__still = view;
       });
     };
