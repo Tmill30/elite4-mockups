@@ -19,6 +19,7 @@
 <div id="chrome"></div>
 <main id="main" tabindex="-1">
 <section class="case" id="case" aria-labelledby="h-case">
+  <div class="mq" id="mq" role="region" aria-label="Coming up at the shop"></div>
   <div class="case-in wrap">
     <div class="copy">
       <h1 id="h-case">Sealed cards, straight from our case</h1>
@@ -26,9 +27,15 @@
       <div class="ctas"><a class="btn" href="shop.html?type=Sealed">Shop sealed</a><a class="btn ghost" href="shop.html">Shop all</a></div>
       <p class="cnote" id="caseNote"></p>
     </div>
-    <div class="cabinet" id="cabinet">
-      <div class="glass"><div class="led" aria-hidden="true"></div><div id="shelves"></div><div class="sweep" aria-hidden="true"></div></div>
-      <div class="base" aria-hidden="true"></div>
+    <div class="ctr" id="ctr">
+      <div class="ctr-gl" id="ctrGl">
+        <div class="ctr-still" id="ctrStill">
+          <div class="cabinet" id="cabinet">
+            <div class="glass"><div class="led" aria-hidden="true"></div><div id="shelves"></div><div class="sweep" aria-hidden="true"></div></div>
+            <div class="base" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -66,6 +73,9 @@
 <script src="../assets/e/events.js"></script>
 <script src="../assets/e/engine.js"></script>
 <script src="v2-small.js"></script>
+<script src="../assets/e/models.js"></script>
 <script src="v2.js"></script>
+<script src="v2-grid.js"></script>
+<script src="v2-3d.js"></script>
 </body>
 </html>

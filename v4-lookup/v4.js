@@ -310,7 +310,32 @@
       if (e.target.closest('[data-rm]')) { var p = E.get(h), qn = E.cart.qty(h); E.cart.remove(h); toast({ title: 'Removed from cart', sub: E.short(p), act: 'Undo', fn: function () { E.cart.add(h, qn); } }); var f = $('.ci .nm', root) || $('.cempty .btn', root); if (f) f.focus(); }
     });
   }
-  function addToCart(h, q, btn) {
+  /* add to cart: a single slides into a penny sleeve that drops into the cart; anything else just drops in */
+  var SRC = {};
+  function sleeveFly(p, btn, opt) {
+    var to = $('#cartBtn'); if (RM || !to || !document.body.animate) return;
+    var lc = btn && btn.closest('.lc'), box = (opt && opt.el) || (lc && $('.media', lc)) || $('#mainImg') || btn;
+    var r = box.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) r = btn.getBoundingClientRect();
+    var card = p.type === 'Singles', w = Math.max(56, Math.min(card ? 150 : 170, r.width * 0.6)), hh = card ? w * 88 / 63 : w;
+    var x0 = r.left + r.width / 2 - w / 2, y0 = Math.max(8, Math.min(innerHeight - hh - 8, r.top + r.height / 2 - hh / 2));
+    var el = document.createElement('div');
+    el.className = 'slv' + (card ? ' card' : ''); el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'left:' + x0 + 'px;top:' + y0 + 'px;width:' + w + 'px;height:' + hh + 'px';
+    el.innerHTML = '<img src="' + ((opt && opt.src) || SRC[p.h] || E.img(p.imgs[0], E.size(200))) + '" alt="">' + (card ? '<span class="slv-p"></span>' : '');
+    document.body.appendChild(el);
+    var t = to.getBoundingClientRect(), dx = t.left + t.width / 2 - (x0 + w / 2), dy = t.top + t.height / 2 - (y0 + hh / 2), wait = card ? 520 : 60;
+    if (card) {
+      $('.slv-p', el).animate([{ opacity: 0, transform: 'translateY(30%)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out', fill: 'both' });
+      $('img', el).animate([{ transform: 'translateY(-62%)' }, { transform: 'translateY(-62%)', offset: 0.3 }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'both' });
+    }
+    el.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: 'translate(' + dx * 0.35 + 'px,' + (dy * 0.35 - 60) + 'px) scale(.7) rotate(-4deg)', opacity: 1, offset: 0.4 },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.1) rotate(10deg)', opacity: 0.5 }
+    ], { duration: 640, delay: wait, easing: 'cubic-bezier(.45,0,.7,.4)', fill: 'both' }).onfinish = function () { el.remove(); cartBadge(true); };
+  }
+  function addToCart(h, q, btn, opt) {
     if (btn) { if (btn.dataset.busy) return; btn.dataset.busy = 1; setTimeout(function () { delete btn.dataset.busy; }, 900); }
     var p = E.get(h), r = E.cart.add(h, q || 1);
     if (r && r.capped) { toast({ title: 'Already in your cart', sub: 'Graded cards are one of one.', act: 'View cart', fn: function () { renderCartDrawer(); open($('#cartPanel'), btn); } }); return; }
@@ -318,7 +343,7 @@
       btn.classList.add('ok'); btn.textContent = 'Added';
       setTimeout(function () { btn.classList.remove('ok'); if (p.type === 'Graded') { btn.textContent = btn.closest('tr') ? 'In cart' : 'In your cart'; btn.disabled = true; } else btn.textContent = btn.closest('tr') ? 'Add' : 'Add to cart'; }, 1400);
     }
-    cartBadge(true);
+    cartBadge(true); sleeveFly(p, btn, opt);
     toast({ img: E.img(p.imgs[0], E.size(44)), title: 'Added to cart', sub: E.short(p), act: 'View cart', fn: function () { renderCartDrawer(); open($('#cartPanel'), btn); } });
   }
 
@@ -455,9 +480,9 @@
     if (slab && p.game !== 'Pokémon') kind = E.gameName(p.game) + ', graded';
     return '<article class="lc' + (slab ? ' slab' : '') + (tall ? ' tall' : '') + '" data-h="' + esc(p.h) + '"><div class="media">' +
       '<a class="lim" href="' + L.product(p.h) + '" tabindex="-1" aria-hidden="true">' + (slab ? slabLabel(p) : '') +
-      '<span class="tilt"><img class="a' + (two ? ' has2' : '') + '" src="' + E.img(p.imgs[0], w) + '" alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '" decoding="async" width="240" height="' + (tall ? 320 : 240) + '">' +
+      '<span class="tilt"><span class="flp"><img class="a' + (two ? ' has2' : '') + '" src="' + E.img(p.imgs[0], w) + '" alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '" decoding="async" width="240" height="' + (tall ? 320 : 240) + '">' +
       (two ? '<img class="b" src="' + E.img(p.imgs[1], w) + '" alt="" loading="lazy" decoding="async" width="240" height="' + (tall ? 320 : 240) + '">' : '') +
-      '<span class="foil"></span></span></a>' +
+      '</span><span class="foil"></span></span></a>' +
       (bd.length ? '<div class="bd">' + bd.join('') + '</div>' : '') + cmpBtnHTML(p) + '</div>' +
       '<div class="ltx"><span class="kind">' + esc(kind) + '</span><a class="tt" href="' + L.product(p.h) + '" title="' + esc(p.title) + '">' + (o.q ? mark(p.title, o.q) : esc(p.title)) + '</a>' + specHTML(p) +
       '<div class="pr"><b>' + money(p.price) + '</b>' + (p.compare > p.price ? '<s>' + money(p.compare) + '</s>' : '') + '</div>' +
@@ -474,6 +499,19 @@
       '<td class="ra">' + cmpBtnHTML(p) + '<button class="add" type="button" data-add="' + esc(p.h) + '"' + (inCart ? ' disabled' : '') + '>' + (inCart ? 'In cart' : 'Add') + '</button></td></tr>';
   }
 
+  /* touch: a long press on a single turns it to its back while held */
+  function initFlip() {
+    var t = 0, el = null;
+    function end() { clearTimeout(t); if (el) el.classList.remove('flip'); el = null; }
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      var lc = e.target.closest && e.target.closest('.lc.tall:not(.slab)');
+      if (!lc || !$('img.b', lc)) return;
+      end(); el = lc; t = setTimeout(function () { if (el) el.classList.add('flip'); }, 380);
+    }, { passive: true });
+    ['pointerup', 'pointercancel', 'scroll'].forEach(function (n) { document.addEventListener(n, end, { passive: true, capture: n === 'scroll' }); });
+    document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('.lc.flip')) e.preventDefault(); });
+  }
   /* foil sheen + small tilt that follow the pointer (transform and opacity only) */
   function initFoil() {
     if (!FINE || RM) return;
@@ -625,7 +663,7 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { $('#em').setAttribute('aria-invalid', 'true'); $('#em').focus(); toast({ title: 'Check your email address', sub: 'It should look like name@example.com.' }); return; }
       this.outerHTML = '<p class="ok" role="status">Thanks, you\'re on the list. Mockup: nothing was sent.</p>';
     });
-    initSearch(); cartBadge(); renderTray(); initFoil();
+    initSearch(); cartBadge(); renderTray(); initFoil(); initFlip();
     var setStick = function () { var hw = $('#hwrap'); if (hw) document.documentElement.style.setProperty('--stick', Math.round(hw.getBoundingClientRect().height + 12) + 'px'); layoutFloat(); };
     setStick(); addEventListener('resize', debounce(setStick, 100));
   }
@@ -691,91 +729,6 @@
       '<span class="hc-go">Shop ' + esc(o.g) + '</span>' +
       '</span><span class="hc-sheen" aria-hidden="true"></span></span>';
   }
-  function initHand() {
-    var fan = $('#fan'); if (!fan) return;
-    var list = handGames(), n = list.length, cur = 0, mode = '', mq = matchMedia('(max-width:759px)');
-    fan.innerHTML = list.map(function (o, i) {
-      var label = E.gameName(o.g) + ': ' + handRows(o).map(function (r) { return r[0] + ' ' + r[1]; }).join(', ') + '. Shop ' + E.gameName(o.g);
-      return '<li class="hi"><a class="hc" href="' + L.shop({ game: [o.g] }) + '" aria-label="' + esc(label) + '" data-i="' + i + '" tabindex="' + (i ? -1 : 0) + '"><span class="hc-lift"><span class="hc-rim">' + faceHTML(o) + '</span></span></a></li>';
-    }).join('');
-    var items = $$('.hi', fan), links = $$('.hc', fan), bar = $('#deckbar');
-    function place() {
-      items.forEach(function (li, i) {
-        var on = i === cur, k = i - cur, kk = Math.min(Math.max(k, 0), 2), gone = mode === 'deck' && (k < 0 || k > 2);
-        li.classList.toggle('on', on);
-        links[i].tabIndex = on ? 0 : -1;
-        if (mode === 'fan') {
-          li.style.transform = 'rotate(' + ((i - (n - 1) / 2) * 6).toFixed(1) + 'deg)';
-          li.style.zIndex = on ? 60 : i + 1;
-          li.style.opacity = ''; li.style.visibility = ''; li.removeAttribute('aria-hidden');
-        } else {
-          li.style.transform = k < 0 ? 'translateX(-125%) rotate(-14deg)' : 'translate(' + kk * 16 + 'px,' + kk * 6 + 'px) rotate(' + kk * 3.5 + 'deg) scale(' + (1 - kk * 0.05) + ')';
-          li.style.zIndex = n - Math.abs(k);
-          li.style.opacity = gone ? 0 : 1; li.style.visibility = gone ? 'hidden' : '';
-          if (on) li.removeAttribute('aria-hidden'); else li.setAttribute('aria-hidden', 'true');
-        }
-      });
-      if (mode === 'deck') { $('#dkStat').textContent = (cur + 1) + ' of ' + n + ': ' + E.gameName(list[cur].g); $('#dkPrev').disabled = cur === 0; $('#dkNext').disabled = cur === n - 1; }
-    }
-    function go(i, focus) { i = Math.max(0, Math.min(n - 1, i)); var ch = i !== cur; cur = i; place(); if (focus) links[cur].focus(); return ch; }
-    function setMode() { mode = mq.matches ? 'deck' : 'fan'; fan.classList.toggle('deck', mode === 'deck'); bar.hidden = mode !== 'deck'; place(); }
-    setMode();
-    if (mq.addEventListener) mq.addEventListener('change', setMode); else mq.addListener(setMode);
-    $('#dkPrev').onclick = function () { go(cur - 1); };
-    $('#dkNext').onclick = function () { go(cur + 1); };
-    fan.addEventListener('keydown', function (e) {
-      var k = e.key, d = k === 'ArrowRight' || (mode === 'fan' && k === 'ArrowDown') ? 1 : k === 'ArrowLeft' || (mode === 'fan' && k === 'ArrowUp') ? -1 : 0;
-      if (k === 'Home') { e.preventDefault(); go(0, true); } else if (k === 'End') { e.preventDefault(); go(n - 1, true); } else if (d) { e.preventDefault(); go(cur + d, true); }
-    });
-    fan.addEventListener('focusin', function (e) { var a = e.target.closest('.hc'); if (a && +a.getAttribute('data-i') !== cur) go(+a.getAttribute('data-i')); });
-    /* fan: hover raises a card; the raised card tilts and its sheen follows the mouse */
-    var raf = 0, ev = null;
-    fan.addEventListener('pointerover', function (e) {
-      if (mode !== 'fan' || e.pointerType !== 'mouse') return;
-      var a = e.target.closest('.hc'); if (a) go(+a.getAttribute('data-i'));
-    });
-    fan.addEventListener('pointermove', function (e) {
-      if (mode !== 'fan' || e.pointerType !== 'mouse' || RM) return;
-      ev = e; if (!raf) raf = requestAnimationFrame(function () {
-        raf = 0; var a = ev.target.closest && ev.target.closest('.hc'); if (!a || +a.getAttribute('data-i') !== cur) return;
-        var r = a.getBoundingClientRect(), x = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)), lift = $('.hc-lift', a);
-        fan.classList.add('live');
-        lift.style.setProperty('--tx', ((x - 0.5) * 12).toFixed(2) + 'deg');
-        lift.style.setProperty('--ty', ((0.5 - y) * 10).toFixed(2) + 'deg');
-        lift.style.setProperty('--sx', ((x - 0.5) * 60).toFixed(1) + '%');
-      });
-    });
-    fan.addEventListener('pointerleave', function () { fan.classList.remove('live'); $$('.hc-lift', fan).forEach(function (l) { l.style.removeProperty('--tx'); l.style.removeProperty('--ty'); l.style.removeProperty('--sx'); }); });
-    /* deck: drag or swipe the top card; the sheen follows the drag */
-    var drag = null, moved = false;
-    fan.addEventListener('pointerdown', function (e) {
-      if (mode !== 'deck') return; var a = e.target.closest('.hc'); if (!a || +a.getAttribute('data-i') !== cur) return;
-      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, on: false }; moved = false;
-    });
-    fan.addEventListener('pointermove', function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.on) {
-        if (Math.abs(dx) < 8) return;
-        if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
-        drag.on = moved = true; items[cur].classList.add('drag'); try { fan.setPointerCapture(e.pointerId); } catch (x) {}
-      }
-      drag.dx = dx;
-      items[cur].style.transform = 'translateX(' + dx.toFixed(0) + 'px) rotate(' + (dx * 0.05).toFixed(2) + 'deg)';
-      $('.hc-lift', items[cur]).style.setProperty('--sx', Math.max(-45, Math.min(45, dx / 3)).toFixed(1) + '%');
-    });
-    function endDrag() {
-      if (!drag) return; var d = drag; drag = null;
-      items[cur].classList.remove('drag'); $('.hc-lift', items[cur]).style.removeProperty('--sx');
-      if (!(d.on && Math.abs(d.dx) > 60 && go(cur + (d.dx < 0 ? 1 : -1)))) place();
-    }
-    fan.addEventListener('pointerup', endDrag); fan.addEventListener('pointercancel', endDrag);
-    fan.addEventListener('click', function (e) {
-      if (moved) { e.preventDefault(); moved = false; return; }
-      var a = e.target.closest('.hc'); if (a && mode === 'deck' && +a.getAttribute('data-i') !== cur) { e.preventDefault(); go(+a.getAttribute('data-i')); }
-    }, true);
-  }
-  /* shop header: the picked game's card from the hand */
   function bandCard(st) {
     var pb = $('.pband'), g = (st.game || []).length === 1 ? st.game[0] : '', o = g && CUTS[g] && gameStats()[g], el = $('#bandCard');
     pb.classList.toggle('hascard', !!o);
@@ -822,32 +775,11 @@
   }
 
   pages.home = function () {
-    initHand();
     var st = { sort: 'new', page: 1 }, ex = examples();
     var counts = E.countBy('type');
     $('#heroSub').textContent = 'Search ' + counts.Singles + ' singles and ' + counts.Graded + ' graded cards by name, set code, card number or grade.';
     $('#lq').placeholder = 'Try ' + ex.slice(0, innerWidth < 600 ? 2 : 3).map(function (e) { return e[0]; }).join(', ');
     $('#try').innerHTML = '<span>Try</span>' + ex.map(function (e) { return '<button type="button" data-try="' + esc(e[0]) + '" aria-label="Search ' + esc(e[0]) + ', a ' + e[1] + '">' + esc(e[0]) + '</button>'; }).join('');
-    /* hero art: several sealed products from different games, layered */
-    var ART = [
-      ['rb_rad', 'radiance-booster-display-radiance-rad', 577 / 760, 4, 14, 29, 1],
-      ['lor_hyp', 'disney-lorcana-hyperia-city-booster-box-hyperia-city-14', 760 / 661, 60, 24, 36, 1],
-      ['ua_jjk', 'jujutsu-kaisen-booster-box-ue03bt-jujutsu-kaisen-ue03bt', 605 / 760, 72, 0, 28, 2],
-      ['op_her', 'gift-collection-one-piece-heroines-set-one-piece-promotion-cards-op-pr', 717 / 760, 0, 0, 33, 2],
-      ['pre_etb', 'prismatic-evolutions-elite-trainer-box-sv-prismatic-evolutions-pre-1', 760 / 724, 27, 0, 45, 3]
-    ];
-    $('#art').innerHTML = ART.filter(function (a) { return E.get(a[1]); }).map(function (a) {
-      var p = E.get(a[1]);
-      return '<a class="cut d' + a[6] + '" href="' + L.product(p.h) + '" style="left:' + a[3] + '%;bottom:' + a[4] + '%;width:' + a[5] + '%;aspect-ratio:' + a[2].toFixed(3) + '"><img src="../assets/hero/' + a[0] + '.webp" alt="" width="' + Math.round(760 * Math.min(1, a[2])) + '" height="' + Math.round(760 / Math.max(1, a[2])) + '"' + (a[6] === 3 ? ' fetchpriority="high"' : '') + '><span class="tag"><b>' + esc(E.short(p)) + '</b>' + money(p.price) + '</span></a>';
-    }).join('');
-    if (FINE && !RM) {
-      var art = $('#art'), raf = 0, px = 0, py = 0;
-      $('.desk').addEventListener('pointermove', function (e) {
-        var r = art.getBoundingClientRect(); px = (e.clientX - (r.left + r.width / 2)) / innerWidth; py = (e.clientY - (r.top + r.height / 2)) / innerHeight;
-        if (!raf) raf = requestAnimationFrame(function () { raf = 0; $$('.cut', art).forEach(function (c) { var d = c.classList.contains('d3') ? 18 : c.classList.contains('d2') ? 11 : 6; c.style.transform = 'translate3d(' + (px * d).toFixed(1) + 'px,' + (py * d * 0.6).toFixed(1) + 'px,0)'; }); });
-      });
-    }
-
     var input = $('#lq'), grid = $('#resGrid');
     function render() {
       var q = input.value.trim();
@@ -896,7 +828,7 @@
     $('#slabs').innerHTML = slabs.map(function (p) { return card(p, { w: 220 }); }).join('');
 
     /* sealed row: different product lines, not the ones already in the hero */
-    var heroH = ART.map(function (a) { return a[1]; });
+    var heroH = ['pokemon-tcg-mega-evolutions-me3-perfect-order-elite-trainer', 'gift-collection-one-piece-heroines-set-one-piece-promotion-cards-op-pr']; /* boxes on the light table */
     var sealed = E.distinct(E.sort(E.all.filter(function (p) { return p.type === 'Sealed' && p.imgs.length && heroH.indexOf(p.h) < 0; }), 'new'), 12);
     $('#sealed').innerHTML = sealed.map(function (p) { return card(p, { w: 220 }); }).join('');
     var fit = function () { oneRow(['#slabs', '#sealed']); };
@@ -1212,6 +1144,7 @@
   };
 
   /* ---------------- EVENTS ---------------- */
+  var MELEE = 'https://melee.gg/Hub/Organization/15859';
   pages.events = function () {
     var u = new URLSearchParams(location.search), today = E.todayISO(), now = E.nowISO();
     var nowMin = +now.slice(11, 13) * 60 + +now.slice(14, 16);
@@ -1227,7 +1160,41 @@
       '<div class="acts"><a class="btn light" href="' + DISCORD + '" target="_blank" rel="noopener">Join on Discord</a><button class="btn ghost" type="button" data-ics="' + all.indexOf(lead) + '">Add to calendar</button>' + (leadT ? '<a class="btn ghost" href="' + L.product(leadT.h) + '">Ticket ' + money(leadT.price) + '</a>' : '') + '</div>' : '<h2>No events coming up</h2><div class="acts"><a class="btn light" href="' + DISCORD + '" target="_blank" rel="noopener">Join on Discord</a></div>';
     function evRow(e) {
       var tk = E.ticketFor(e), past = e.day === today && (e.endMin > e.min ? e.endMin : 1440) <= nowMin, live = e.day === today && e.min <= nowMin && !past;
-      return '<li class="ev' + (e.day === today ? ' td' : '') + (past ? ' past' : '') + '"><time datetime="' + esc(e.start) + '">' + esc(e.time) + '<small>to ' + esc(e.endTime) + '</small></time><div class="et"><b>' + esc(e.title) + '</b><span>' + esc(e.game) + (live ? ', happening now' : '') + '</span>' + (e.note ? '<small>' + esc(e.note.slice(0, 140)) + (e.note.length > 140 ? '…' : '') + '</small>' : '') + '</div><div class="acts">' + (tk ? '<a class="tix" href="' + L.product(tk.h) + '">Ticket ' + money(tk.price) + '</a>' : '') + '<button type="button" class="link" data-ics="' + all.indexOf(e) + '" aria-label="Add ' + esc(e.title) + ' on ' + esc(dLong(e.day)) + ' to calendar">Add to calendar</button></div></li>';
+      return '<li class="ev' + (e.day === today ? ' td' : '') + (past ? ' past' : '') + '"><time datetime="' + esc(e.start) + '">' + esc(e.time) + '<small>to ' + esc(e.endTime) + '</small></time><div class="et"><b>' + esc(e.title) + '</b><span>' + esc(e.game) + (live ? ', happening now' : '') + '</span>' + (e.note ? '<small>' + esc(e.note.slice(0, 140)) + (e.note.length > 140 ? '…' : '') + '</small>' : '') + '</div><div class="acts">' + (tk ? '<a class="tix" href="' + L.product(tk.h) + '">Ticket ' + money(tk.price) + '</a>' : '') + '<a class="link" href="' + MELEE + '" target="_blank" rel="noopener" aria-label="' + esc(e.title) + ' on melee.gg (opens in a new tab)">melee.gg</a>' + '<button type="button" class="link" data-ics="' + all.indexOf(e) + '" aria-label="Add ' + esc(e.title) + ' on ' + esc(dLong(e.day)) + ' to calendar">Add to calendar</button></div></li>';
+    }
+    /* the week as a binder: a divider tab per night, that night's page in front */
+    var DVC = ['#7A1F3D', '#1B2A7A', '#4B1B8F', '#0D5C73', '#1F5E3A', '#5A2E86', '#0E3F7A'], DAYS = [];
+    function pick(days) {
+      var ds = days.map(function (x) { return x.d; });
+      if (st.d && ds.indexOf(st.d) > -1) return ds.indexOf(st.d);
+      var i = ds.indexOf(today); if (i > -1) return i;
+      for (i = 0; i < days.length; i++) if (days[i].n && days[i].d >= today) return i;
+      return 0;
+    }
+    function dividers(days) {
+      DAYS = days; if (!days.length) return '';
+      var s = pick(days); st.d = days[s].d;
+      return '<div class="dv"><div class="dv-pg" id="dvPg" role="tabpanel" tabindex="-1" aria-labelledby="dvt' + s + '">' + days[s].html + '</div>' +
+        '<div class="dv-tabs" role="tablist" aria-label="Nights this week">' + days.map(function (x, i) {
+          return '<button type="button" role="tab" class="dvt' + (x.d === today ? ' td' : '') + (x.d < today ? ' gone' : '') + '" id="dvt' + i + '" aria-selected="' + (i === s) + '" aria-controls="dvPg" tabindex="' + (i === s ? 0 : -1) + '" data-dv="' + i + '" style="--c:' + DVC[x.wd] + '">' +
+            '<b>' + (x.d === today ? 'Today' : DOW[x.wd]) + '</b><span>' + esc(dShort(x.d)) + '</span><small>' + (x.n ? plural(x.n, 'event') : 'No events') + '</small></button>';
+        }).join('') + '</div></div>';
+    }
+    function flipTo(i, focus) {
+      var pg = $('#dvPg'), x = DAYS[i]; if (!pg || !x) return;
+      var tabs = $$('.dvt'), was = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+      tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
+      if (focus) tabs[i].focus();
+      if (was === i) return;
+      st.d = x.d;
+      if (!RM && pg.animate) {
+        var old = pg.cloneNode(true); old.removeAttribute('id'); old.removeAttribute('role'); old.setAttribute('aria-hidden', 'true'); old.classList.add('dv-old');
+        pg.parentNode.insertBefore(old, pg.nextSibling);
+        var fwd = i > was;
+        old.style.transformOrigin = fwd ? '0 50%' : '100% 50%';
+        old.animate([{ transform: 'rotateY(0)', opacity: 1 }, { transform: 'rotateY(' + (fwd ? -96 : 96) + 'deg)', opacity: 0.6 }], { duration: 460, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).onfinish = function () { old.remove(); };
+      }
+      pg.innerHTML = x.html; pg.setAttribute('aria-labelledby', 'dvt' + i);
     }
     function render(push) {
       var end = E.addDays(st.ws, 6);
@@ -1239,19 +1206,27 @@
       $('#gchips').innerHTML = '<button type="button" class="qc" data-g="" aria-pressed="' + !st.g.length + '"><span>All games</span><small>' + win.length + '</small></button>' + tags.map(function (t) { var on = st.g.indexOf(t) > -1; return '<button type="button" class="qc" data-g="' + esc(t) + '" aria-pressed="' + on + '"' + (!cnt[t] && !on ? ' disabled' : '') + '>' + (on ? I.check : '') + '<span>' + esc(t) + '</span><small>' + (cnt[t] || 0) + '</small></button>'; }).join('');
       $('#wlab').textContent = dShort(st.ws) + ' to ' + dShort(end);
       $('#wprev').disabled = st.ws <= minWs; $('#wnext').disabled = st.ws >= maxWs; $('#wtoday').disabled = st.ws === minWs;
-      var shown = win.filter(inG), out = '';
+      var shown = win.filter(inG), out = '', days = [];
       for (var k = 0; k < 7; k++) {
         var d = E.addDays(st.ws, k), evs = shown.filter(function (e) { return e.day === d; });
         if (!evs.length && st.g.length) continue;
         var wd = dObj(d).getDay();
-        out += '<section class="day' + (d === today ? ' today' : '') + (d < today ? ' gone' : '') + '" aria-label="' + esc(dLong(d)) + '"><h3><b>' + (d === today ? 'Today' : DOW[wd]) + '</b><span>' + esc(dShort(d)) + '</span></h3>' + (evs.length ? '<ul>' + evs.map(evRow).join('') + '</ul>' : '<p class="none">No events. Shop open ' + (wd === 1 || wd === 2 ? '10:30 AM to 5:30 PM' : '10:30 AM to 6:30 PM') + '.</p>') + '</section>';
+        days.push({ d: d, wd: wd, n: evs.length, html: '<section class="day' + (d === today ? ' today' : '') + (d < today ? ' gone' : '') + '" aria-label="' + esc(dLong(d)) + '"><h3><b>' + (d === today ? 'Today' : DOW[wd]) + '</b><span>' + esc(dShort(d)) + '</span></h3>' + (evs.length ? '<ul>' + evs.map(evRow).join('') + '</ul>' : '<p class="none">No events. Shop open ' + (wd === 1 || wd === 2 ? '10:30 AM to 5:30 PM' : '10:30 AM to 6:30 PM') + '.</p>') + '</section>' });
       }
+      out = dividers(days);
       $('#cal').innerHTML = out || '<div class="empty"><b>No events match</b><p>Try another game or week.</p><div class="acts"><button class="btn" type="button" data-g="">Show all games</button></div></div>';
       if (push) { var q = new URLSearchParams(); if (st.ws !== minWs) q.set('week', st.ws); if (st.g.length) q.set('game', st.g.join(',')); history.replaceState(null, '', 'events.html' + (q.toString() ? '?' + q : '')); }
     }
     document.addEventListener('click', function (e) {
       var ic = e.target.closest('[data-ics]'); if (ic) { var ev = all[+ic.getAttribute('data-ics')]; if (ev) { E.ics(ev); toast({ title: 'Calendar file downloaded', sub: 'Open it to add ' + ev.title + ' to your calendar.' }); } return; }
       var g = e.target.closest('[data-g]'); if (g) { var t = g.getAttribute('data-g'); if (!t) st.g = []; else { var i = st.g.indexOf(t); if (i > -1) st.g.splice(i, 1); else st.g.push(t); } render(true); var f = $('#gchips [data-g="' + CSS.escape(t) + '"]'); if (f) f.focus(); }
+    });
+    $('#cal').addEventListener('click', function (e) { var t = e.target.closest('.dvt'); if (t) flipTo(+t.getAttribute('data-dv')); });
+    $('#cal').addEventListener('keydown', function (e) {
+      var t = e.target.closest('.dvt'); if (!t) return;
+      var i = +t.getAttribute('data-dv'), n = DAYS.length, k = e.key;
+      if (k === 'ArrowDown' || k === 'ArrowRight') i = (i + 1) % n; else if (k === 'ArrowUp' || k === 'ArrowLeft') i = (i - 1 + n) % n; else if (k === 'Home') i = 0; else if (k === 'End') i = n - 1; else return;
+      e.preventDefault(); flipTo(i, true);
     });
     $('#wprev').onclick = function () { st.ws = E.addDays(st.ws, -7); render(true); };
     $('#wnext').onclick = function () { st.ws = E.addDays(st.ws, 7); render(true); };
@@ -1278,7 +1253,42 @@
   }
 
   /* ---------------- SELL ---------------- */
+  /* sell: a light table with one row per kind; each tap lays a stand-in down */
+  function initSellTable() {
+    var t = $('.sl-table'); if (!t) return;
+    var N = { single: 0, graded: 0, sealed: 0 }, ONE = { single: 'single', graded: 'graded card', sealed: 'sealed item' }, MAXV = 14;
+    function words() { return Object.keys(N).filter(function (k) { return N[k]; }).map(function (k) { return plural(N[k], ONE[k]); }); }
+    function sync(k) {
+      var row = $('.sl-row[data-k="' + k + '"]', t);
+      $('.sl-chip', row).textContent = N[k];
+      $('[data-d="-1"]', row).disabled = !N[k];
+      var w = words(), sel = $('#skind'), into = $('#slInto');
+      $('#slSum').textContent = w.length ? 'On your table: ' + w.join(', ') + '.' : 'Your table is empty.';
+      if (into) { into.hidden = !w.length; into.textContent = w.length ? 'From your table: ' + w.join(', ') + '.' : ''; }
+      var kinds = Object.keys(N).filter(function (x) { return N[x]; });
+      if (sel && kinds.length) sel.value = kinds.length > 1 ? 'A mix' : { single: 'Singles', graded: 'Graded cards', sealed: 'Sealed product' }[kinds[0]];
+    }
+    t.addEventListener('click', function (e) {
+      var b = e.target.closest('.sl-b'); if (!b) return;
+      var row = b.closest('.sl-row'), k = row.getAttribute('data-k'), lay = $('.sl-lay', row), d = +b.getAttribute('data-d');
+      if (d > 0) {
+        N[k]++;
+        if (N[k] <= MAXV) {
+          var s = document.createElement('span'); s.className = 'si ' + k;
+          s.style.setProperty('--r', ((Math.random() - 0.5) * 7).toFixed(1) + 'deg');
+          lay.appendChild(s);
+          if (!RM && s.animate) s.animate([{ transform: 'translateY(-28px) rotate(calc(var(--r) * 3)) scale(1.08)', opacity: 0, boxShadow: '0 22px 18px -10px rgba(5,13,47,.35)' }, { transform: 'rotate(var(--r))', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        } else row.classList.add('more');
+      } else if (N[k]) {
+        N[k]--;
+        if (N[k] < MAXV) { row.classList.remove('more'); var last = lay.lastElementChild; if (last) last.remove(); }
+      }
+      sync(k);
+      if (b.disabled) $('[data-d="1"]', row).focus();
+    });
+  }
   pages.sell = function () {
+    initSellTable();
     var f = $('#sellForm'), file = $('#csv'), drop = $('#drop'), ok = $('#fileok');
     var take = function (fl) {
       if (!fl) return;
@@ -1319,6 +1329,8 @@
      BOOT
      ========================================================= */
   initChrome();
+  /* hooks for v4-3d.js (the light table and the 3D inspector) */
+  window.V4 = { SRC: SRC, handGames: handGames, handRows: handRows, logoURL: logoURL, addToCart: addToCart, pickCompare: pickCompare, cmp: cmp, openCompare: openCompare, gradeText: gradeText, isCard: isCard, L: L, toast: toast, plural: plural };
   if (pages[PAGE]) pages[PAGE]();
   requestAnimationFrame(function () { document.documentElement.classList.remove('boot'); });
 })();

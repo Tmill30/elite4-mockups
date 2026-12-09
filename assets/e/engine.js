@@ -3,6 +3,29 @@
    Needs catalog.js (window.E4P, window.E4CDN) and, for events, events.js (window.E4EV). */
 (function () {
   'use strict';
+  /* where the shared assets live, from this script's own URL (works from any version folder) */
+  var ASSET = (function () {
+    var s = document.currentScript && document.currentScript.src;
+    return s ? s.replace(/e\/engine\.js.*$/, '') : '../assets/';
+  })();
+  /* three.js, loaded once on demand. Resolves THREE, or null when WebGL is missing. */
+  var threeP = null;
+  function webgl() {
+    try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
+  }
+  function three() {
+    if (threeP) return threeP;
+    threeP = new Promise(function (res) {
+      if (!webgl()) return res(null);
+      if (window.THREE) return res(window.THREE);
+      var sc = document.createElement('script');
+      sc.src = ASSET + 'vendor/three.r170.min.js';
+      sc.onload = function () { res(window.THREE || null); };
+      sc.onerror = function () { res(null); };
+      document.head.appendChild(sc);
+    });
+    return threeP;
+  }
   var P = window.E4P || [];
   var CDN = window.E4CDN || '';
 
@@ -392,6 +415,7 @@
     parse: parse, short: short, plainBody: plainBody, search: search, filter: filter, sort: sort,
     related: related, distinct: distinct, lineKey: lineKey, cart: cart, hours: hours, clock: clock,
     todayISO: todayISO, nowISO: nowISO, addDays: addDays, events: events, tagName: tagName, tagGame: tagGame,
-    TAGS: TAGS, ticketFor: ticketFor, ics: ics, url: url, countBy: countBy
+    TAGS: TAGS, ticketFor: ticketFor, ics: ics, url: url, countBy: countBy,
+    asset: ASSET, three: three
   };
 })();

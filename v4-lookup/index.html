@@ -13,7 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../assets/logo-crop.png">
 <link rel="stylesheet" href="v4.css">
-<link rel="preload" as="image" href="../assets/hero/pre_etb.webp" fetchpriority="high">
+<link rel="preload" as="image" href="still/wide.webp" media="(min-width:600px)" fetchpriority="high">
+<link rel="preload" as="image" href="still/tall.webp" media="(max-width:599px)" fetchpriority="high">
 </head>
 <body data-page="home">
 <div id="chrome"></div>
@@ -28,18 +29,32 @@
       <div class="qchips" id="qchips" role="group" aria-label="Narrow the results below"></div>
       <a class="alllink" href="shop.html">Shop all products</a>
     </div>
-    <div class="art" id="art" role="group" aria-label="Sealed products in stock"></div>
+    <div class="ltw">
+      <div class="lt" id="lt" role="group" aria-label="A binder of singles on a light table" aria-describedby="ltHelp">
+        <picture><source media="(max-width:599px)" srcset="still/tall.webp"><img class="lt-still" src="still/wide.webp" alt="" fetchpriority="high"></picture>
+        <div class="lt-links"></div>
+        <div class="lt-gl"></div>
+        <div class="lt-labs" aria-hidden="true"></div>
+        <div class="lt-keys"></div>
+        <div class="lt-cmp"></div>
+        <div class="lt-insp" role="dialog" aria-labelledby="ltIt" hidden></div>
+      </div>
+      <div class="lt-bar"><button class="dk" type="button" id="ltPrev" aria-label="Turn back a page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><p id="ltStat" aria-live="polite">Pages 2 and 3 of 6</p><button class="dk" type="button" id="ltNext" aria-label="Turn the page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><a class="lt-all link" href="shop.html?type=Singles" hidden>Shop all singles</a></div>
+      <p class="lt-help" id="ltHelp"><span class="g hp-fine">Drag a page corner to turn it. Click a card to slide it out, or drag it onto the table to compare up to 3.</span><span class="g hp-touch">Swipe a page corner to turn it. Tap a card to slide it out.</span><span class="ng">Pick a card or a box to open it.</span></p>
+    </div>
   </div>
 </section>
 <section class="res wrap" aria-labelledby="resH">
   <div class="sh"><div><h2 id="resH">Newest singles and slabs</h2><p id="resP" aria-live="polite"></p></div><a class="more" id="resAll" href="shop.html">Shop all</a></div>
   <div class="lgrid" id="resGrid"></div>
 </section>
-<section class="hand" aria-labelledby="h-hand">
+<section class="hand shelf" aria-labelledby="h-hand">
   <div class="wrap">
-    <div class="sh"><div><h2 id="h-hand">Shop by game</h2><p id="handP">The ten games with the most in stock, dealt as a hand. Pick a card to see everything we have for it.</p></div></div>
-    <ul class="fan" id="fan" aria-label="Games"></ul>
-    <div class="deckbar" id="deckbar" hidden><button class="dk" type="button" id="dkPrev" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><p id="dkStat" aria-live="polite"></p><button class="dk" type="button" id="dkNext" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div class="sh"><div><h2 id="h-hand">Shop by game</h2><p id="handP">One binder for each game we stock, most stock first. Pull one off the shelf to open it.</p></div></div>
+    <div class="sf">
+      <div class="sf-rack"><div class="sf-row" id="sfRow" role="tablist" aria-label="Games"></div></div>
+      <div class="sf-open" id="sfOpen" role="tabpanel" tabindex="-1"></div>
+    </div>
   </div>
 </section>
 <section class="setsec" aria-labelledby="h-sets">
@@ -87,5 +102,7 @@
 <script src="../assets/e/events.js"></script>
 <script src="../assets/e/engine.js"></script>
 <script src="v4.js"></script>
+<script src="../assets/e/models.js"></script>
+<script src="v4-3d.js"></script>
 </body>
 </html>

@@ -96,7 +96,7 @@
       '<div class="hwrap" id="hwrap"><header class="hdr">' +
       '<div class="hrow">' +
       '<button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel">' + I.dots + '<span>Menu</span></button>' +
-      '<a class="logo" href="index.html" aria-label="Elite 4 Trading Cards, home"><img src="' + LOGO + '" alt="" width="52" height="48"><span>Elite 4<small>Trading Cards</small></span></a>' +
+      '<a class="logo" href="index.html" aria-label="Elite 4 Trading Cards, home"><img src="' + LOGO + '" alt="" width="52" height="48"><span>Elite 4<small>Trading Cards</small></span></a><span class="mock" aria-hidden="true">Mockup V2</span>' +
       '<div class="sbox" id="sbox"><form action="shop.html" role="search" id="sform">' + I.search +
       '<label class="sr" for="sq">Search the shop</label><input id="sq" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search cards, boxes, games" role="combobox" aria-expanded="false" aria-controls="sres" aria-autocomplete="list">' +
       '<button class="clr" type="button" id="sclr" aria-label="Clear search" hidden>' + I.x + '</button><button class="go" type="submit" aria-label="Search">' + I.search + '</button></form>' +
@@ -128,8 +128,7 @@
       '<div class="pb" id="cartBody"></div><div class="cfoot" id="cartFoot"></div></aside>' +
       '<div class="toast" id="toast" role="status" aria-live="polite"></div>' +
       '<button class="reward" id="reward" type="button" aria-expanded="false" aria-controls="rpop" aria-label="Rewards">' + I.gift + '<span>Rewards</span></button>' +
-      '<div class="rpop" id="rpop" role="dialog" aria-label="Rewards" hidden><button class="x" type="button" aria-label="Close">' + I.x + '</button><b>Rewards</b><p>On the live store this button opens the shop\'s rewards panel. It stays here so the layout leaves room for it.</p></div>' +
-      '<span class="mock" aria-hidden="true">Mockup V2</span>';
+      '<div class="rpop" id="rpop" role="dialog" aria-label="Rewards" hidden><button class="x" type="button" aria-label="Close">' + I.x + '</button><b>Rewards</b><p>On the live store this button opens the shop\'s rewards panel. It stays here so the layout leaves room for it.</p></div>' ;
     document.body.insertAdjacentHTML('beforeend', menu);
 
     var foot = '<footer class="foot">' +
@@ -227,8 +226,17 @@
       btn.classList.add('ok'); btn.textContent = 'Added';
       setTimeout(function () { btn.classList.remove('ok'); if (p.type === 'Graded') { btn.textContent = 'In cart'; btn.disabled = true; } else btn.textContent = 'Add to cart'; }, 1400);
     }
-    cartBadge(true);
-    toast({ img: E.img(p.imgs[0], E.size(44)), title: 'Added to cart', sub: E.short(p), act: 'View cart', fn: function () { renderCartDrawer(); open($('#cartPanel'), btn); } });
+    /* physical add: the 3D case drops the box into its bag; anywhere else the photo drops into the header bag */
+    var land = function () {
+      cartBadge(true);
+      var cb = $('#cartBtn'); if (cb && !RM) { cb.classList.remove('dip'); void cb.offsetWidth; cb.classList.add('dip'); }
+      toast({ img: E.img(p.imgs[0], E.size(44)), title: 'Added to cart', sub: E.short(p), act: 'View cart', fn: function () { renderCartDrawer(); open($('#cartPanel'), btn); } });
+    };
+    var ms = window.V2 && window.V2.onAdd && btn && (btn.id === 'addMain' || btn.id === 'addBar') ? window.V2.onAdd(btn) : 0;
+    if (ms) { setTimeout(land, ms); return; }
+    var pc = btn && btn.closest('.pc'), im = pc ? $('.im img', pc) : (btn && (btn.id === 'addMain' || btn.id === 'addBar') ? $('#mimg') : null);
+    if (im && window.E4M && !RM && $('#cartBtn')) { window.E4M.fly(im.currentSrc || im.src, im, $('#cartBtn'), { lift: -90, endScale: 0.14, spin: -6, ms: 680 }).then(land); return; }
+    land();
   }
 
   /* ---------- product card: the item on a small lit shelf, with a hanging price tag ---------- */
@@ -247,11 +255,12 @@
     if (x.lang === 'Japanese') bd.push('<span>Japanese</span>');
     if (x.presale) bd.push('<span>Presale</span>');
     if (p.compare > p.price) bd.push('<span class="sale">Sale</span>');
-    var two = p.imgs[1] && !slab && HOVER; /* second photo only shows on hover, so touch screens skip it */
+    var flip = p.type === 'Singles' && !!p.imgs[1]; /* singles turn over to their back photo: hover, or a long press on touch */
+    var two = !flip && p.imgs[1] && !slab && HOVER; /* second photo only shows on hover, so touch screens skip it */
     var inCart = slab && E.cart.qty(p.h) > 0;
-    return '<article class="pc' + (slab ? ' gr' : '') + (two ? ' dual' : '') + '"><a class="im" href="' + L.product(p.h) + '" tabindex="-1" aria-hidden="true">' +
+    return '<article class="pc' + (slab ? ' gr' : '') + (two ? ' dual' : '') + (flip ? ' flip' : '') + '"><a class="im" href="' + L.product(p.h) + '" tabindex="-1" aria-hidden="true">' + (flip ? '<span class="fl">' : '') +
       '<img class="a" src="' + E.img(p.imgs[0], w) + '" alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '" decoding="async" width="240" height="240">' +
-      (two ? '<img class="b" src="' + E.img(p.imgs[1], w) + '" alt="" loading="lazy" decoding="async" width="240" height="240">' : '') + '</a>' +
+      (two || flip ? '<img class="b" src="' + E.img(p.imgs[1], w) + '" alt="" loading="lazy" decoding="async" width="240" height="240">' : '') + (flip ? '</span>' : '') + '</a>' +
       (bd.length ? '<div class="bd">' + bd.join('') + '</div>' : '') +
       '<div class="tx"><span class="meta">' + esc(cardMeta(p)) + '</span><a class="tt" href="' + L.product(p.h) + '" title="' + esc(p.title) + '">' + (o.q ? mark(p.title, o.q) : esc(p.title)) + '</a>' +
       '<div class="buyrow"><span class="tag">' + money(p.price) + (p.compare > p.price ? '<s><span class="sr">was </span>' + money(p.compare) + '</s>' : '') + '</span>' +
@@ -486,6 +495,7 @@
       sec.classList.toggle('fly', fly);
       sec.classList.toggle('css', fly && CSSDRIVE);
       scaleK();
+      if (modeFns) modeFns.forEach(function (f) { f(); });
       if (io) { io.disconnect(); io = null; }
       if (fly) { cases.forEach(function (c) { c.classList.remove('lit'); }); paint(); return; }
       sec.style.removeProperty('--p');
@@ -507,6 +517,9 @@
       });
     });
     idx.forEach(function (li) { li.addEventListener('click', function () { goLevel(Math.floor(+li.getAttribute('data-i') / 2), true); }); });
+    var modeFns = [];
+    sec.__go = function (l) { if (fly && Math.abs(prog() - l) > 0.15) goLevel(l); };
+    sec.__onMode = function (fn) { modeFns.push(fn); };
     addEventListener('scroll', function () { if (fly && !raf) raf = requestAnimationFrame(paint); }, { passive: true });
     addEventListener('resize', function () { scaleK(); if (fly && !raf) raf = requestAnimationFrame(paint); });
     scaleK();
@@ -592,7 +605,7 @@
       '<a class="ai-skip" href="#h-more">Skip the aisle</a></div>' +
       '<div class="ai-view"><div class="ai-world"><div class="ai-floor" aria-hidden="true"></div><div class="ai-end" aria-hidden="true"></div>' +
       aisle.map(function (g, i) {
-        return '<a class="gc" href="' + L.shop({ game: [g] }) + '" data-i="' + i + '" style="--l:' + Math.floor(i / 2) + ';--s:' + (i % 2 ? 1 : -1) + '">' + gcaseBox(g, 1.3) +
+        return '<a class="gc" href="' + L.shop({ game: [g] }) + '" data-game="' + esc(g) + '" data-i="' + i + '" style="--l:' + Math.floor(i / 2) + ';--s:' + (i % 2 ? 1 : -1) + '">' + gcaseBox(g, 1.3) +
           '<span class="gc-plate"><b>' + esc(E.gameName(g)) + '</b><span>' + gc[g] + ' in stock</span></span></a>';
       }).join('') + '</div></div></div></div></section>' +
       '<section class="more-g wrap" aria-labelledby="h-more"><h2 id="h-more" tabindex="-1">More games on the shelves</h2><div class="chips">' +
@@ -603,6 +616,7 @@
 
     /* at the counter: next events from the shop calendar */
     var now = E.nowISO(), up = E.events(E.todayISO(), E.addDays(E.todayISO(), 10)).filter(function (e) { return e.start >= now.slice(0, 16) || (e.day === E.todayISO() && (e.endMin > e.min ? e.endMin : 1440) > (+now.slice(11, 13) * 60 + +now.slice(14, 16))); }).slice(0, 5);
+    marquee($('#mq'));
     $('#counterEv').innerHTML = up.length ? up.map(function (e) {
       var c = gcol(e.tag), isT = e.day === E.todayISO();
       return '<li style="--g:' + c[0] + '"><time datetime="' + e.start + '"><b>' + (isT ? 'Today' : DOW[dObj(e.day).getDay()]) + '</b>' + esc(e.time) + '</time><span><b>' + esc(e.title) + '</b><small><i class="gd" aria-hidden="true"></i>' + esc(e.game) + '</small></span></li>';
@@ -611,6 +625,20 @@
     $('#openb').innerHTML = '<i></i>' + esc(h.text);
     $('#hoursDl').innerHTML = h.table.map(function (r) { return '<div' + (r[2] ? ' class="on"' : '') + '><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
   };
+  /* the marquee: coming events as lit cards in date order; each opens its sign-up link */
+  function marquee(el) {
+    if (!el) return;
+    var now = E.nowISO().slice(0, 16), up = E.events(E.todayISO(), E.addDays(E.todayISO(), 21)).filter(function (e) { return e.start >= now; }).slice(0, 12);
+    if (!up.length) { el.hidden = true; return; }
+    var item = function (e, dup) {
+      var c = gcol(e.tag), m = (e.note.match(/https?:\/\/(?:www\.)?melee\.gg\S*/i) || [])[0], d = dObj(e.day), isT = e.day === E.todayISO();
+      var when = (isT ? 'Today' : DOW[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate()) + ', ' + e.time;
+      var href = m ? m.replace(/[).,]+$/, '') : 'events.html?view=list';
+      return '<li style="--g:' + c[0] + '"><a href="' + esc(href) + '"' + (m ? ' target="_blank" rel="noopener"' : '') + (dup ? ' tabindex="-1"' : '') + '><time datetime="' + e.start + '">' + esc(when) + '</time><b>' + esc(e.title) + '</b><span>' + esc(e.game) + (m ? ' · Sign up on melee.gg' : '') + '</span></a></li>';
+    };
+    var one = up.map(function (e) { return item(e, false); }).join(''), two = up.map(function (e) { return item(e, true); }).join('');
+    el.innerHTML = '<div class="mq-track" style="--n:' + up.length + '"><ul class="mq-list">' + one + '</ul><ul class="mq-list" aria-hidden="true">' + two + '</ul></div>';
+  }
   /* ---------------- SHOP ---------------- */
   pages.shop = function () {
     var PER = 24, st = E.url.read(), sheet = $('#filters');
@@ -930,6 +958,7 @@
 
   /* ---------------- EVENTS ---------------- */
   pages.events = function () {
+    marquee($('#mq'));
     var u = new URLSearchParams(location.search), today = E.todayISO(), now = E.nowISO();
     var nowMin = +now.slice(11, 13) * 60 + +now.slice(14, 16);
     var st = { view: u.get('view') || (matchMedia('(max-width:900px)').matches ? 'list' : 'week'), ws: u.get('week') || weekStart(today), g: (u.get('game') || '').split(',').filter(Boolean) };
@@ -1019,12 +1048,26 @@
       ok.hidden = false;
       if (!/\.csv$/i.test(fl.name)) { ok.className = 'fileok bad'; ok.innerHTML = '<span>That file isn\'t a CSV. Export a .csv from TCGplayer or Collectr.</span>'; return; }
       var r = new FileReader();
-      r.onload = function () { var rows = String(r.result).split(/\r?\n/).filter(function (l) { return l.trim(); }); var n = Math.max(0, rows.length - 1); ok.className = 'fileok'; ok.innerHTML = '<span>' + esc(fl.name) + ', ' + plural(n, 'row') + '</span><button type="button" class="rm" id="unfile">Remove</button>'; $('#unfile').onclick = function () { file.value = ''; ok.hidden = true; file.focus(); }; };
+      r.onload = function () { var rows = String(r.result).split(/\r?\n/).filter(function (l) { return l.trim(); }); var n = Math.max(0, rows.length - 1); ok.className = 'fileok'; ok.innerHTML = '<span>' + esc(fl.name) + ', ' + plural(n, 'row') + '</span><button type="button" class="rm" id="unfile">Remove</button>'; $('#unfile').onclick = function () { file.value = ''; ok.hidden = true; file.focus(); $('#bc').classList.remove('has-file'); }; if (window.V2sellFile) window.V2sellFile(fl.name, n); };
       r.readAsText(fl.slice(0, 2e6));
     };
     file.addEventListener('change', function () { take(file.files[0]); });
     ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
     ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); if (t === 'drop' && e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); }); });
+    /* the buy counter: what the seller ticks is set down on the glass */
+    var bc = $('#bc'), cap = $('#bcCap'), names = { singles: 'singles', sealed: 'sealed product', graded: 'graded cards' };
+    var touched = false;
+    var sync = function () {
+      var on = touched ? $$('#skind input').filter(function (i) { return i.checked; }).map(function (i) { return i.value; }) : ['singles', 'sealed', 'graded'];
+      $$('.bc-zone', bc).forEach(function (z) { z.classList.toggle('on', on.indexOf(z.getAttribute('data-z')) > -1); });
+      var list = on.map(function (k) { return names[k]; });
+      if (!touched) { cap.textContent = 'What we buy, set on the counter. Tick yours in the form below.'; return; }
+      cap.textContent = list.length ? 'On the counter: ' + (list.length > 1 ? list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1] : list[0]) + '.' : 'Tick what you are selling and it goes on the counter.';
+    };
+    $$('#skind input').forEach(function (i) { i.addEventListener('change', function () { touched = true; sync(); }); });
+    sync();
+    bc.classList.add('ready');
+    window.V2sellFile = function (name, n) { $('#bcFile').textContent = name; $('#bcRows').textContent = plural(n, 'row'); bc.classList.add('has-file'); };
     validateForm(f, function () { $('#sellSent').hidden = false; f.hidden = true; $('#sellSent').focus(); });
   };
 
@@ -1048,6 +1091,7 @@
   /* =========================================================
      BOOT
      ========================================================= */
+  window.V2 = { add: addToCart, badge: cartBadge, L: L, toast: toast, RM: RM };
   initChrome();
   if (pages[PAGE]) pages[PAGE]();
   tokens.then(function () { requestAnimationFrame(function () { document.documentElement.classList.remove('boot'); }); });

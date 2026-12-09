@@ -12,12 +12,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../assets/logo-crop.png">
 <link rel="stylesheet" href="v3.css">
+<link rel="stylesheet" href="hall.css">
 </head>
 <body data-page="events">
 <div id="chrome"></div>
 <main id="main" tabindex="-1">
 <div class="pband"><div class="wrap"><nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="index.html">Home</a></li><li><span aria-current="page">Events</span></li></ol></nav><h1>Events at the shop</h1><p>League nights, open play and release events. Sign up on our Discord.</p></div></div>
 <div class="wrap">
+  <section class="tables" id="wkTables" aria-labelledby="h-tables"><div class="tables-head"><h2 id="h-tables">This week, table by table</h2><p>One table for each night. Pick an event card to turn it over for the time and sign-up.</p></div><ol class="tbrow" id="tbrow"></ol></section>
   <div class="ev-top" id="evtop"></div>
   <div class="ev-tools">
     <div class="seg" id="seg" role="group" aria-label="Calendar view"><button type="button" data-v="month">Month</button><button type="button" data-v="week">Week</button><button type="button" data-v="list">List</button></div>
@@ -32,6 +34,8 @@
 <script src="../assets/e/catalog.js"></script>
 <script src="../assets/e/events.js"></script>
 <script src="../assets/e/engine.js"></script>
+<script src="../assets/e/models.js"></script>
 <script src="v3.js"></script>
+<script src="hall.js"></script>
 </body>
 </html>

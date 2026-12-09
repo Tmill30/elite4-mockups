@@ -231,10 +231,12 @@
       btn.classList.add('ok'); btn.textContent = 'Added';
       setTimeout(function () { btn.classList.remove('ok'); if (p.type === 'Graded') { btn.textContent = 'In your cart'; btn.disabled = true; } else btn.textContent = 'Add to cart'; }, 1400);
     }
+    if (window.V1D && btn) window.V1D.fly(btn, p);
     cartBadge(true);
     toast({ img: E.img(p.imgs[0], E.size(44)), title: 'Added to cart', sub: E.short(p), act: 'View cart', fn: function () { renderCartDrawer(); open($('#cartPanel'), btn); } });
   }
 
+  window.V1add = function (h, q, btn) { addToCart(h, q, btn); };
   /* ---------- product card ---------- */
   function card(p, o) {
     o = o || {};
@@ -437,10 +439,11 @@
     var PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg>', PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1l8 5-8 5z"/></svg>';
     dots.innerHTML = S.map(function (s, i) { return '<button type="button" aria-label="Show slide ' + (i + 1) + '"></button>'; }).join('') + '<button class="pausebtn" type="button" id="pause" aria-label="Pause slides">' + PAUSE + '</button>';
     var sl = $$('.slide', slides), db = $$('button:not(.pausebtn)', dots), cur = 0, timer = 0, paused = RM;
-    var go = function (n) { cur = (n + S.length) % S.length; sl.forEach(function (e, i) { e.classList.toggle('on', i === cur); e.toggleAttribute('aria-hidden', i !== cur); $$('a,button', e).forEach(function (a) { a.tabIndex = i === cur ? 0 : -1; }); }); db.forEach(function (d, i) { d.toggleAttribute('aria-current', i === cur); }); };
+    var go = function (n) { cur = (n + S.length) % S.length; sl.forEach(function (e, i) { e.classList.toggle('on', i === cur); e.toggleAttribute('aria-hidden', i !== cur); $$('a,button', e).forEach(function (a) { a.tabIndex = i === cur ? 0 : -1; }); }); db.forEach(function (d, i) { d.toggleAttribute('aria-current', i === cur); }); document.dispatchEvent(new CustomEvent('v1:slide', { detail: cur })); };
     go(0);
     var hero = $('#hero'), pb = $('#pause');
-    var play = function () { clearInterval(timer); if (!paused) timer = setInterval(function () { go(cur + 1); }, 7000); };
+    var held = false, play = function () { clearInterval(timer); if (!paused && !held) timer = setInterval(function () { go(cur + 1); }, 7000); };
+    window.V1H = { hold: function (v) { held = v; play(); } };
     var setPause = function (v) { paused = v; pb.setAttribute('aria-label', v ? 'Play slides' : 'Pause slides'); pb.innerHTML = v ? PLAY : PAUSE; play(); };
     if (RM) setPause(true);
     pb.onclick = function () { setPause(!paused); };
@@ -451,9 +454,9 @@
     hero.addEventListener('pointerleave', play);
     hero.addEventListener('focusin', function () { clearInterval(timer); });
     hero.addEventListener('focusout', play);
-    hero.addEventListener('keydown', function (e) { if (e.target.closest('input')) return; if (e.key === 'ArrowLeft') go(cur - 1); if (e.key === 'ArrowRight') go(cur + 1); });
+    hero.addEventListener('keydown', function (e) { if (e.target.closest('input,.h3d,.hins')) return; if (e.key === 'ArrowLeft') go(cur - 1); if (e.key === 'ArrowRight') go(cur + 1); });
     var sx = 0; hero.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
-    hero.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); play(); } });
+    hero.addEventListener('touchend', function (e) { if (e.target.closest('.h3d')) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); play(); } });
     new IntersectionObserver(function (en) { if (en[0].isIntersecting) play(); else clearInterval(timer); }).observe(hero);
     if (!RM && FINE) { var raf = 0; hero.addEventListener('pointermove', function (e) { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; var r = hero.getBoundingClientRect(); hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); }); }); }
 
@@ -473,6 +476,7 @@
       return '<p class="rn">' + esc(nm) + '</p><p class="rs">' + gc[g] + ' in stock' + (ty.length ? ': ' + esc(listText(ty)) : '') + '.</p><a class="btn" href="' + L.shop({ game: [g] }) + '">Shop ' + esc(nm) + '</a>';
     };
     var phoneMQ = matchMedia('(max-width: 699px)');
+    var V1R = window.V1R = window.V1R || {};
     var ang = 0, target = null, front = -1, hover = false, inFocus = false, vis = false, dragging = false, last = -1e9, raf = 0, lt = 0, resume = 0;
     var frontOf = function (x) { return ((Math.round(-x / STEP) % N) + N) % N; };
     function setFront(f) {
@@ -490,6 +494,7 @@
       });
       spot.style.transform = 'rotateY(' + (-ang).toFixed(2) + 'deg) translateZ(' + R + 'px) rotateX(90deg)';
       setFront(frontOf(ang));
+      if (V1R.on) V1R.on(ang, front);
     }
     var spinOK = function () { return !RM && vis && !hover && !inFocus && !dragging && !document.hidden && performance.now() - last > 4000; };
     function tick(t) {
@@ -521,15 +526,15 @@
       if (n === null) return;
       e.preventDefault(); n = (n + N) % N; go(n); setFront(n); items[n].focus({ preventScroll: true });
     });
-    var px0 = 0, a0 = 0, pid = null, moved = false;
+    var px0 = 0, a0 = 0, pid = null, moved = false, vA = 0, vt = 0;
     ringEl.addEventListener('pointerdown', function (e) { if (phoneMQ.matches || e.button) return; pid = e.pointerId; px0 = e.clientX; a0 = ang; moved = false; target = null; });
     ringEl.addEventListener('pointermove', function (e) {
       if (pid !== e.pointerId) return;
       var dx = e.clientX - px0;
       if (!moved && Math.abs(dx) > 6) { moved = dragging = true; ringEl.setPointerCapture(pid); ringEl.classList.add('drag'); }
-      if (moved) { ang = a0 + dx * STEP / (R * Math.sin(STEP * Math.PI / 180)); place(); }
+      if (moved) { var na = a0 + dx * STEP / (R * Math.sin(STEP * Math.PI / 180)), nt = performance.now(); vA = (na - ang) / Math.max(8, nt - vt); vt = nt; ang = na; place(); }
     });
-    var endDrag = function (e) { if (pid !== e.pointerId) return; pid = null; if (moved) { dragging = false; ringEl.classList.remove('drag'); go(frontOf(ang)); } };
+    var endDrag = function (e) { if (pid !== e.pointerId) return; pid = null; if (moved) { dragging = false; ringEl.classList.remove('drag'); go(frontOf(ang + (RM || performance.now() - vt > 90 ? 0 : vA * 320))); } };
     ringEl.addEventListener('pointerup', endDrag); ringEl.addEventListener('pointercancel', endDrag);
     stage.addEventListener('click', function (e) {
       var it = e.target.closest('.ri'); if (!it) return;
@@ -557,7 +562,9 @@
     }, { passive: true });
     phoneMQ.addEventListener('change', function () { front = -1; size(); setFront(0); if (phoneMQ.matches) stage.scrollLeft = 0; kick(); });
     addEventListener('resize', debounce(size, 120));
+    V1R.go = go; V1R.RG = RG; V1R.items = items; V1R.phone = phoneMQ; V1R.ang = function () { return ang; }; V1R.front = function () { return front; }; V1R.ringEl = ringEl;
     size(); setFront(frontOf(ang));
+    document.dispatchEvent(new CustomEvent('v1:ring'));
     $('#rtypes').innerHTML = [['Singles', 'Singles'], ['Sealed', 'Sealed'], ['Graded', 'Graded cards'], ['Supplies', 'Supplies']].filter(function (t) { return tc[t[0]]; }).map(function (t) { return '<a href="' + L.shop({ type: [t[0]] }) + '">' + esc(t[1]) + '<span>' + tc[t[0]] + '</span></a>'; }).join('');
     })();
     var agl = $('#allGamesLink'); if (agl) agl.onclick = function (e) { e.preventDefault(); open($('#menuPanel'), this); };
@@ -811,7 +818,7 @@
     };
     $$('.thumbs button').forEach(function (b) { b.onclick = function () { setImg(+b.getAttribute('data-i')); }; });
     main.addEventListener('click', function (e) { var s = e.target.closest('[data-step]'); if (s) { e.stopPropagation(); setImg(idx + (+s.getAttribute('data-step'))); return; } openLb(); });
-    main.addEventListener('keydown', function (e) { if (e.target !== main) return; if (e.key === 'ArrowLeft') { e.preventDefault(); setImg(idx - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); setImg(idx + 1); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(); } });
+    main.addEventListener('keydown', function (e) { if (e.target !== main || (main.classList.contains('is3d') && /^Arrow/.test(e.key))) return; if (e.key === 'ArrowLeft') { e.preventDefault(); setImg(idx - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); setImg(idx + 1); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(); } });
     if (FINE) {
       main.addEventListener('pointermove', function (e) {
         if (e.target.closest('.gn')) { main.classList.remove('zoom'); return; }

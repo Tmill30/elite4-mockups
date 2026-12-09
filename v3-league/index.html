@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../assets/logo-crop.png">
 <link rel="stylesheet" href="v3.css">
+<link rel="stylesheet" href="hall.css">
 </head>
 <body data-page="home">
 <div id="chrome"></div>
@@ -24,16 +25,23 @@
     </div>
     <div class="lw-grid">
       <article class="tonight" id="tonight" aria-label="Tonight at the shop"></article>
-      <div class="strip-wrap"><div class="strip" id="strip" role="list" aria-label="This week, day by day"></div></div>
+      <div class="t3d" id="t3d">
+        <img class="t3d-still" id="t3dStill" src="img/table-still.webp" alt="This week's event cards on a play table under a hanging lamp, with sealed boxes along the far edge" width="2216" height="1385" fetchpriority="high">
+        <div class="t3d-stage" id="t3dStage" tabindex="0" role="application" aria-roledescription="3D play table" aria-label="Play table. Left and right arrows walk around it. Tab to an event card or a box and press Enter."></div>
+        <div class="t3d-hs" id="t3dHs"></div>
+        <p class="t3d-hint" id="t3dHint"><b>Drag</b> to walk around the table. <b>Pick a card</b> to turn it over, or a box to hold it.</p>
+        <div class="t3d-panel" id="t3dPanel" role="region" aria-live="polite" hidden></div>
+      </div>
     </div>
+    <div class="strip-wrap wk"><div class="strip" id="strip" role="list" aria-label="This week, day by day"></div></div>
   </div>
 </section>
-<section class="lineup" id="lineup" aria-labelledby="h-lineup">
-  <div class="wrap lu-head">
-    <div><h2 id="h-lineup">This week's lineup</h2><p><span id="lineupN">Every game</span> playing at the shop in the next 7 days. The poster opens that game's shelf. The stub saves the night to your calendar.</p></div>
-    <span class="rnav"><button type="button" class="ib" id="wallPrev" aria-label="Scroll the posters back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><button type="button" class="ib" id="wallNext" aria-label="Scroll the posters forward"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button></span>
+<section class="hall" id="hall" aria-labelledby="h-hall">
+  <div class="wrap hall-head">
+    <div><h2 id="h-hall">Find your table</h2><p>Every game we stock has a table here, wargames with terrain. Drag to look around, then pick a table to shop that game.</p></div>
+    <span class="rnav"><button type="button" class="ib" id="hfPrev" aria-label="Look left"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><button type="button" class="ib" id="hfNext" aria-label="Look right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button></span>
   </div>
-  <div class="wall-rail" id="wallRail"><ul class="wall" id="wall" aria-label="Game posters, one per game playing this week"></ul></div>
+  <div class="hf" id="hf" role="group" aria-roledescription="hall floor" aria-label="Game tables. Drag or use the arrow keys to look around. Tab to a table."><div class="hf-cam" id="hfCam"><div class="hf-floor" id="hfFloor"></div></div><p class="hf-hint" aria-hidden="true"><b>Drag</b> to look around the hall</p></div>
 </section>
 <section class="gsec-intro wrap" aria-labelledby="h-games">
   <h2 id="h-games">Shop by game night</h2>
@@ -70,6 +78,8 @@
 <script src="../assets/e/catalog.js"></script>
 <script src="../assets/e/events.js"></script>
 <script src="../assets/e/engine.js"></script>
+<script src="../assets/e/models.js"></script>
 <script src="v3.js"></script>
+<script src="hall.js"></script>
 </body>
 </html>

@@ -294,7 +294,7 @@
     var kind = slab ? (x.set || 'Graded card') : x.kind === 'single' ? (x.set || 'Single card') : x.kind === 'sealed' ? (x.format || 'Sealed') : typeName(p.type);
     var two = p.imgs[1] && !slab;
     var inCart = slab && E.cart.qty(p.h) > 0;
-    return '<article class="pc g' + (slab ? ' gr' : '') + '"' + gs(p.game) + '>' +
+    return '<article class="pc g' + (slab ? ' gr' : '') + ' t-' + String(p.type).toLowerCase().replace(/\W+/g, '') + '"' + gs(p.game) + '>' +
       '<a class="im" href="' + L.product(p.h) + '" tabindex="-1" aria-hidden="true"><span class="corner"></span>' +
       '<img class="a' + (two ? ' has2' : '') + '" src="' + E.img(p.imgs[0], w) + '" alt="" loading="' + (o.eager ? 'eager' : 'lazy') + '" decoding="async" width="280" height="280">' +
       (two ? '<img class="b" src="' + E.img(p.imgs[1], w) + '" alt="" loading="lazy" decoding="async" width="280" height="280">' : '') +
@@ -479,6 +479,7 @@
   document.documentElement.style.setProperty('--grain', GRAIN);
 
   function renderWall(used) {
+    if (!$('#wall')) return; /* the depth round replaced the poster wall with the hall floor (hall.js) */
     var horizon = E.addDays(TODAY, 6), counts = E.countBy('game'), first = {}, also = {};
     upcoming().forEach(function (e) {
       var g = evGame(e); if (!g || e.day > horizon) return;
@@ -1164,6 +1165,10 @@
   /* =========================================================
      BOOT
      ========================================================= */
+  /* small API for hall.js (the 3D and CSS-3D pieces) */
+  window.V3 = { E: E, esc: esc, money: money, gc: gc, evName: evName, evGame: evGame, evId: evId, byId: byId, dObj: dObj, dLong: dLong, dMD: dMD, DOW: DOW, DOWL: DOWL, MON: MON,
+    timeRange: timeRange, whenWord: whenWord, upcoming: upcoming, isLive: isLive, TODAY: TODAY, L: L, addToCart: addToCart, toast: toast, RM: RM, FINE: FINE, I: I, cutFor: cutFor, CUTS: CUTS,
+    MELEE: 'https://melee.gg/Hub/Organization/15859' };
   initChrome();
   if (pages[PAGE]) pages[PAGE]();
   requestAnimationFrame(function () { document.documentElement.classList.remove('boot'); });

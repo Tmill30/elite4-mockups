@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../assets/logo-crop.png">
 <link rel="stylesheet" href="v3.css">
+<link rel="stylesheet" href="hall.css">
 </head>
 <body data-page="sell">
 <div id="chrome"></div>
@@ -30,12 +31,13 @@
   <section class="card2 sell-form" aria-labelledby="h-send">
     <h2 id="h-send">Send your list</h2>
     <p class="muted">On the live site this sends your list to the shop. In this mockup nothing is sent.</p>
+    <div class="binder" id="binder" aria-hidden="true"><div class="bd-l"><span class="bd-cover"><b>Your binder</b><small>Tick what you are selling and it fills a page.</small></span></div><div class="bd-r" id="bdPages"></div><span class="bd-rings"><i></i><i></i><i></i></span></div>
     <form class="form" id="sellForm">
       <div class="two2">
         <label>Name<input id="sname" autocomplete="name" data-req="Enter your name."><span class="err"></span></label>
         <label>Email<input id="semail" type="email" autocomplete="email" data-req="Enter your email."><span class="err"></span></label>
       </div>
-      <label>What are you selling?<select id="skind"><option>Singles</option><option>Graded cards</option><option>Sealed product</option><option>A mix</option></select></label>
+      <fieldset class="kinds" id="skinds"><legend>What are you selling? Tick all that apply.</legend><label><input type="checkbox" value="Singles">Singles</label><label><input type="checkbox" value="Graded">Graded cards</label><label><input type="checkbox" value="Sealed">Sealed product</label></fieldset>
       <label class="drop" id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>Add your CSV</b><span>Drag it here or choose a file</span><input class="sr" type="file" id="csv" accept=".csv,text/csv"></label>
       <div class="fileok" id="fileok" role="status" hidden></div>
       <label>Notes<textarea id="snotes" placeholder="Anything we should know"></textarea></label>
@@ -50,6 +52,8 @@
 <script src="../assets/e/catalog.js"></script>
 <script src="../assets/e/events.js"></script>
 <script src="../assets/e/engine.js"></script>
+<script src="../assets/e/models.js"></script>
 <script src="v3.js"></script>
+<script src="hall.js"></script>
 </body>
 </html>

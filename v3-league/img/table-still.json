@@ -1,0 +1,133 @@
+{
+ "w": 1108.4375,
+ "h": 692.78125,
+ "week": "2026-12-09",
+ "spots": [
+  {
+   "kind": "ev",
+   "x": 23.37,
+   "y": 40.08,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Magic, Draft Night ($20), Wed, Dec 9 at 6:30 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 34.02,
+   "y": 40.06,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Union Arena, Weekly League (free), Wed, Dec 9 at 8 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 44.67,
+   "y": 40.05,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Pok\u00e9mon, Weekly League (free), Thu, Dec 10 at 6 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 55.33,
+   "y": 40.03,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Gundam, Weekly League ($5), Thu, Dec 10 at 6:30 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 65.98,
+   "y": 40.02,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Digimon, Digimon Evolution Cup 2026 Vol. 4, Thu, Dec 10 at 8:30 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 76.64,
+   "y": 40,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Lorcana, Weekly League ($5), Fri, Dec 11 at 6:30 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 20.67,
+   "y": 58.37,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Union Arena, My Hero Academia [UE25BT] Release Event, Fri, Dec 11 at 9:30 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 32.4,
+   "y": 58.35,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Riftbound, Riftbound Weekly (free), Sat, Dec 12 at 5 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 44.13,
+   "y": 58.34,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Cyberpunk, Cyberpunk Night City Brawl ($5), Sat, Dec 12 at 7:30 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 55.87,
+   "y": 58.32,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Neuroscape, Neuroscape Weekly Tournament, Sat, Dec 12 at 7:30 PM"
+  },
+  {
+   "kind": "ev",
+   "x": 67.61,
+   "y": 58.31,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Magic, Weekly Commander (free), Sun, Dec 13 at 11 AM"
+  },
+  {
+   "kind": "ev",
+   "x": 79.34,
+   "y": 58.29,
+   "href": "https://melee.gg/Hub/Organization/15859",
+   "label": "Gundam, Gundam Assemble, Sun, Dec 13 at 12 PM"
+  },
+  {
+   "kind": "pr",
+   "x": 20.72,
+   "y": 17.6,
+   "href": "product.html?h=avatar-the-last-airbender-play-booster-display-avatar-the-last-airbender-tla",
+   "label": "Avatar: The Last Airbender - Play Booster Display - Avatar: The Last Airbender (TLA)"
+  },
+  {
+   "kind": "pr",
+   "x": 32.43,
+   "y": 17.6,
+   "href": "product.html?h=jujutsu-kaisen-booster-box-ue03bt-jujutsu-kaisen-ue03bt",
+   "label": "Jujutsu Kaisen - Booster Box - UE03BT: Jujutsu Kaisen (UE03BT)"
+  },
+  {
+   "kind": "pr",
+   "x": 44.17,
+   "y": 18.47,
+   "href": "product.html?h=pokemon-tcg-mega-evolutions-me3-perfect-order-elite-trainer",
+   "label": "Pokemon TCG: Mega Evolutions ME3 - Perfect Order Elite Trainer"
+  },
+  {
+   "kind": "pr",
+   "x": 55.86,
+   "y": 17.6,
+   "href": "product.html?h=gundam-starter-deck-12-raging-onslaught",
+   "label": "Gundam Starter Deck 12: Raging Onslaught"
+  },
+  {
+   "kind": "pr",
+   "x": 67.57,
+   "y": 17.6,
+   "href": "product.html?h=disney-lorcana-hyperia-city-booster-box-hyperia-city-14",
+   "label": "Disney Lorcana: Hyperia City Booster Box - Hyperia City (14)"
+  },
+  {
+   "kind": "pr",
+   "x": 79.28,
+   "y": 17.6,
+   "href": "product.html?h=radiance-booster-display-radiance-rad",
+   "label": "Radiance - Booster Display - Radiance (RAD)"
+  }
+ ]
+}
