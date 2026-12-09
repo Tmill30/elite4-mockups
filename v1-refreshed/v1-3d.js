@@ -46,6 +46,34 @@
   }
   /* product height in scene units: displays stand taller than flat collections */
   function hOf(m, base) { var ar = m.w / m.h; return base * (ar > 1.3 ? 0.72 : ar > 1.05 ? 0.86 : 1); }
+  /* cleaner products than the kit's defaults:
+     cut-out displays keep only their front and a dark back (the stacked copies read as smears),
+     boxes get a plain lid in the colour of the front's top band instead of a stretched top photo */
+  var lidCache = {};
+  function lidColor(img) {
+    var c = document.createElement('canvas'); c.width = 32; c.height = 32; var x = c.getContext('2d');
+    x.drawImage(img, 0, 0, img.width, Math.max(1, img.height * 0.06), 0, 0, 32, 32);
+    var d = x.getImageData(0, 0, 32, 32).data, r = 0, g = 0, b = 0, n = 0;
+    for (var i = 0; i < d.length; i += 4) { if (d[i + 3] < 200) continue; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    return n ? [r / n / 255, g / n / 255, b / n / 255] : [0.1, 0.12, 0.3];
+  }
+  function prod(T, m, hgt, st) {
+    var g = M.product(T, m, hgt, st);
+    if (g.userData.kind === 'standee') {
+      var keep = [g.children[0], g.children[g.children.length - 1]];
+      g.children.slice().forEach(function (c) { if (keep.indexOf(c) < 0) g.remove(c); });
+      keep[0].position.z = 0.01; keep[1].position.z = -0.01; keep[0].castShadow = true;
+    } else {
+      var mesh = g.children[0], mats = mesh.material, front = mats[4].map;
+      var lid = new T.MeshStandardMaterial({ color: 0x1a2250, roughness: 0.5 });
+      mats[2] = lid; mats[3] = lid; mats[5] = lid;
+      var paint = function () {
+        try { var k = m.key || m.front; var c = lidCache[k] || (lidCache[k] = lidColor(front.image)); lid.color.setRGB(c[0], c[1], c[2], T.SRGBColorSpace); lid.needsUpdate = true; if (st) st.wake(150); } catch (e) {}
+      };
+      if (front.image && front.image.width) paint(); else { var iv = setInterval(function () { if (front.image && front.image.width) { clearInterval(iv); paint(); } }, 80); setTimeout(function () { clearInterval(iv); }, 8000); }
+    }
+    return g;
+  }
   /* run once the element nears the screen */
   function whenNear(el, fn) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { rootMargin: '300px' }); io.observe(el); }
 
@@ -95,7 +123,7 @@
       if (si === cur) return; cur = si; exitInspect(true);
       items.forEach(function (it) { it.leave = true; it.ty = -0.2; it.tx = it.x + 6; it.ts = 0.6; it.delay = 0; });
       var keys = keysOf(slides[si]).filter(function (k) { return byKey[k]; });
-      var gs = keys.map(function (k) { return M.product(T, byKey[k], hOf(byKey[k], 3.0), st); }), L = layout(gs);
+      var gs = keys.map(function (k) { return prod(T, byKey[k], hOf(byKey[k], 3.0), st); }), L = layout(gs);
       if (st.onResize) st.onResize(st.size().w, st.size().h);
       keys.forEach(function (k, i) {
         var m = byKey[k], g = gs[i], it = { m: m, g: g, x: L[i].x, z: L[i].z, yaw: L[i].yaw, name: shortName(m, slides[si]) };
@@ -104,7 +132,7 @@
         it.cx = L[i].x - 1.2; it.cy = 3.2; it.cz = L[i].z; it.cs = 1; it.cyaw = L[i].yaw - 0.7;
         it.tx = L[i].x; it.ty = 0; it.tz = L[i].z; it.ts = 1; it.tyaw = L[i].yaw; it.delay = 0.25 + i * 0.1;
         if (RM) { it.cx = it.tx; it.cy = 0; it.cyaw = it.tyaw; it.delay = 0; }
-        it.gm = M.product(T, m, hOf(m, 3.0), st);
+        it.gm = prod(T, m, hOf(m, 3.0), st);
         it.gm.traverse(function (o) { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material); o.renderOrder = 1; });
         counter.add(g); mirror.add(it.gm); items.push(it);
       });
@@ -212,9 +240,9 @@
     });
     st.onResize = function (w, h) {
       /* fit the row of boxes (about 7 units wide, 3.4 tall) into whatever shape the host has */
-      var a = w / h, t = Math.tan(15 * Math.PI / 180), wide = w >= 900, share = wide ? 0.56 : 1;
+      var a = w / h, t = Math.tan(15 * Math.PI / 180), wide = w >= 900, share = wide ? 0.48 : 1;
       var dist = Math.max((span - 0.4) / (2 * t * a * share), 4.2 / (2 * t)) + 0.2;
-      var off = wide ? -dist * t * a * (1 - share) * 0.95 : 0;
+      var off = wide ? -dist * t * a * 0.5 : 0;
       camEnd = { x: off, y: 1.5 + dist * 0.1, z: dist, lx: off, ly: wide ? 1.25 : 1.3 }; lip.visible = !wide;
       if (intro >= 1) place(camEnd, 0);
     };
@@ -235,21 +263,21 @@
     var host = document.createElement('div'); host.className = 'r3d'; host.setAttribute('aria-hidden', 'true');
     ringEl.appendChild(host);
     var st = M.stage(T, host, { fov: 28, exposure: 1.08 });
-    var sc = st.scene, cam = st.camera, RAD = 4.3;
+    var sc = st.scene, cam = st.camera, RAD = 5.4;
     lights(T, sc, { rim: 22, key: 2.1 });
     var spot = new T.SpotLight(0xd9c8ff, 60, 14, 0.42, 0.6); spot.position.set(0, 6.5, RAD + 1.2); spot.target.position.set(0, 0, RAD); sc.add(spot); sc.add(spot.target);
     /* the turntable: a glossy violet floor you see the boxes in, rimmed with the logo's light */
     var floor = new T.Mesh(new T.CircleGeometry(RAD + 1.35, 96), new T.MeshPhysicalMaterial({ color: 0x1a0d46, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.86 }));
     floor.rotation.x = -Math.PI / 2; floor.renderOrder = 2; sc.add(floor);
-    var rim = new T.Mesh(new T.TorusGeometry(RAD + 1.35, 0.035, 10, 160), new T.MeshBasicMaterial({ color: VIOLET })); rim.rotation.x = Math.PI / 2; sc.add(rim);
-    var rim2 = new T.Mesh(new T.TorusGeometry(RAD + 1.22, 0.012, 8, 160), new T.MeshBasicMaterial({ color: CYAN })); rim2.rotation.x = Math.PI / 2; sc.add(rim2);
-    var g2 = glowMesh(T, 3.2); g2.position.set(0, 0.01, RAD); sc.add(g2);
+    var rim = new T.Mesh(new T.TorusGeometry(RAD + 1.35, 0.035, 10, 160), new T.MeshBasicMaterial({ color: VIOLET })); rim.rotation.x = Math.PI / 2; rim.visible = false; sc.add(rim);
+    var rim2 = new T.Mesh(new T.TorusGeometry(RAD + 1.22, 0.012, 8, 160), new T.MeshBasicMaterial({ color: CYAN })); rim2.rotation.x = Math.PI / 2; rim2.visible = false; sc.add(rim2);
+    var g2 = glowMesh(T, 3.2); g2.position.set(0, 0.01, RAD); g2.visible = false; sc.add(g2);
     var mir = new T.Group(); mir.scale.y = -1; sc.add(mir); /* the reflection under the glass */
     var fade = function (mm) { var c = mm.clone(); c.transparent = true; c.opacity = 0.32; return c; };
     var slots = [];
     for (var i = 0; i < N; i++) {
       var m = byKey[keyOf(i)]; if (!m) { slots.push(null); continue; }
-      var hgt = hOf(m, 1.3), g = M.product(T, m, hgt, st), gm = M.product(T, m, hgt, st);
+      var hgt = hOf(m, 1.15), g = prod(T, m, hgt, st), gm = prod(T, m, hgt, st);
       g.traverse(function (o) { if (o.isMesh) o.userData.slot = i; });
       gm.traverse(function (o) { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material); });
       sc.add(g); mir.add(gm);
@@ -261,7 +289,7 @@
         if (!s) return;
         var rel = wrapPI(s.th + ang), x = RAD * Math.sin(rel), z = RAD * Math.cos(rel), k = (Math.cos(rel) + 1) / 2;
         /* boxes show their sides as they swing round; open displays keep facing the shop */
-        var face = s.kind === 'box' ? -rel * 0.4 : 0, s2 = 1 + 0.42 * Math.pow(k, 10);
+        var face = s.kind === 'box' ? -rel * 0.4 : 0, s2 = 1 + 1.0 * Math.pow(k, 10);
         s.g.position.set(x, 0, z); s.g.rotation.y = face; s.g.scale.setScalar(s2);
         /* a short reflection that stays inside the glass */
         s.gm.position.set(x, 0, z); s.gm.rotation.y = face; s.gm.scale.set(s2, s2 * 0.4, s2);
@@ -277,8 +305,8 @@
     if (FINE) ringEl.addEventListener('pointermove', function (e) { if (!ringEl.classList.contains('gl')) return; var h = st.pick(e, slots.filter(Boolean).map(function (s) { return s.g; })); ringEl.style.cursor = h.length ? 'pointer' : ''; });
     st.onResize = function (w, h) {
       /* the whole turntable in view, seen from a little above so the back row shows over the front */
-      var a = w / h, D = Math.max(12, 7.8 / (Math.tan(14 * Math.PI / 180) * a));
-      cam.position.set(0, D * 0.4, D); cam.lookAt(0, -0.15, 1.5);
+      var a = w / h, D = Math.max(14.5, 9.6 / (Math.tan(14 * Math.PI / 180) * a));
+      cam.position.set(0, D * 0.24, D); cam.lookAt(0, 0.35, 1.5);
     };
     st.onResize(st.size().w, st.size().h);
     R.on(R.ang(), R.front());
@@ -304,7 +332,7 @@
     var ground = new T.Mesh(new T.PlaneGeometry(10, 10), new T.ShadowMaterial({ opacity: 0.16 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
     var glow = glowMesh(T, single ? 2.2 : 2.8); glow.position.y = 0.004; sc.add(glow);
     var obj, hgt;
-    if (m) { hgt = hOf(m, 1.9); obj = M.product(T, m, hgt, st); obj.traverse(function (o) { if (o.isMesh) o.castShadow = true; }); }
+    if (m) { hgt = hOf(m, 1.9); obj = prod(T, m, hgt, st); obj.traverse(function (o) { if (o.isMesh) o.castShadow = true; }); }
     else {
       hgt = 2.1;
       obj = M.storeCard(T, p.imgs[0], p.imgs[1] || null, hgt, { foil: FOIL.test(p.title + ' ' + (x.rarity || '')) }, st); obj.position.y = hgt / 2 + 0.16;
