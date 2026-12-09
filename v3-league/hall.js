@@ -237,12 +237,12 @@
         c.sort(function (a, b) { return (a.kind === 'box' ? 0 : 1) - (b.kind === 'box' ? 0 : 1); });
         if (c[0]) models.push(c[0]);
       });
-      var st = M.stage(T, stageEl, { fov: 30, shadows: true, exposure: 1.05 });
+      var st = M.stage(T, stageEl, { fov: 30, shadows: true, exposure: 1.4 });
       var S = st.scene, cam = st.camera, tw = Tweens();
       host.classList.add('gl');
 
       /* room, table, mat, lamp */
-      var floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0x0a1030, roughness: 1 }));
+      var floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0x1c2658, roughness: 1 }));
       floor.rotation.x = -Math.PI / 2; floor.position.y = -0.95; floor.receiveShadow = true; S.add(floor);
       var wood = new T.MeshStandardMaterial({ color: 0x3a281c, roughness: 0.62 });
       var top = new T.Mesh(new T.BoxGeometry(4.5, 0.12, 2.8), wood); top.position.y = -0.06; top.receiveShadow = true; S.add(top);
@@ -250,14 +250,15 @@
       var matTex = new T.CanvasTexture(playmat()); matTex.colorSpace = T.SRGBColorSpace; matTex.anisotropy = 8;
       var mat = new T.Mesh(new T.PlaneGeometry(3.9, 2.2), new T.MeshStandardMaterial({ map: matTex, roughness: 0.92, transparent: true, alphaTest: 0.5 }));
       mat.rotation.x = -Math.PI / 2; mat.position.y = 0.002; mat.receiveShadow = true; S.add(mat);
-      var shade = new T.Mesh(new T.CylinderGeometry(0.22, 0.62, 0.42, 40, 1, true), new T.MeshStandardMaterial({ color: 0x1b2148, roughness: 0.4, metalness: 0.6, side: T.DoubleSide }));
+      var shade = new T.Mesh(new T.CylinderGeometry(0.22, 0.62, 0.42, 40, 1, true), new T.MeshStandardMaterial({ color: 0x323c80, roughness: 0.5, metalness: 0.15, side: T.DoubleSide }));
       shade.position.y = 2.75; S.add(shade);
       var bulb = new T.Mesh(new T.SphereGeometry(0.13, 20, 12), new T.MeshBasicMaterial({ color: 0xfff1d6 })); bulb.position.y = 2.58; S.add(bulb);
       var cord = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 6, 6), new T.MeshBasicMaterial({ color: 0x05081a })); cord.position.y = 5.96; S.add(cord);
-      var spot = new T.SpotLight(0xfff0d8, 26, 9, 0.62, 0.55, 1.2); spot.position.set(0, 2.6, 0); spot.target.position.set(0, 0, 0.1);
+      var spot = new T.SpotLight(0xfff0d8, 34, 12, 0.85, 0.7, 1.0); spot.position.set(0, 2.6, 0); spot.target.position.set(0, 0, 0.1);
       spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004; S.add(spot); S.add(spot.target);
-      S.add(new T.HemisphereLight(0x9fb4ff, 0x0a0d22, 0.55));
-      var rim = new T.DirectionalLight(0x8f6bff, 0.5); rim.position.set(-3, 2, -4); S.add(rim);
+      S.add(new T.HemisphereLight(0xb4c4ff, 0x2a3166, 1.15));
+      var fill = new T.DirectionalLight(0xfff4e6, 0.9); fill.position.set(0, 3, 5); S.add(fill);
+      var rim = new T.DirectionalLight(0x8f6bff, 0.7); rim.position.set(-3, 2, -4); S.add(rim);
 
       /* event cards, two rows in date order */
       var cards = [], CH = 0.56, cols = Math.ceil(evs.length / 2);
