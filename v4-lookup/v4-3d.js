@@ -52,7 +52,7 @@
   }
   /* ---------- card faces: the shop's front and back photos, cropped to the card ---------- */
   var binderP = null;
-  function binder() { if (!binderP) binderP = fetch('cards/binder.json').then(function (r) { return r.json(); }).catch(function () { return []; }); return binderP; }
+  function binder() { if (!binderP) binderP = fetch('cards/binder.json?v=1209j').then(function (r) { return r.json(); }).catch(function () { return []; }); return binderP; }
   function cropFor(h) {
     return binder().then(function (b) {
       for (var i = 0; i < b.length; i++) for (var j = 0; j < b[i].cards.length; j++) if (b[i].cards[j].h === h) return { front: 'cards/' + b[i].cards[j].img + '__0.webp', back: 'cards/' + b[i].cards[j].img + '__1.webp' };
@@ -434,6 +434,7 @@
       ['l', 'r'].forEach(function (w) {
         var fc = f[w], q = stage.project(root.localToWorld(new T.Vector3(w === 'r' ? PW / 2 : -PW / 2, 0.05, -PH / 2))), qa = stage.project(root.localToWorld(new T.Vector3(w === 'r' ? 0.05 : -PW + 0.05, 0.05, -PH / 2))), qb = stage.project(root.localToWorld(new T.Vector3(w === 'r' ? PW - 0.05 : -0.05, 0.05, -PH / 2)));
         var txt = fc.cover ? (fc.cover === 'L' ? 'Index' : 'All singles') : (qb.x - qa.x < 150 ? pages[fc.page].code : pages[fc.page].code + ', ' + pages[fc.page].set);
+        if (!fc.cover && pages[fc.page].code === 'Packs') return;
         lh += '<span class="lt-lab" style="left:' + q.x.toFixed(1) + 'px;top:' + q.y.toFixed(1) + 'px;max-width:' + (qb.x - qa.x).toFixed(0) + 'px" title="' + esc(txt) + '">' + esc(txt) + '</span>';
       });
       labs.innerHTML = lh;
@@ -627,7 +628,7 @@
     function applyInsp() { if (!insp) return; var pose = inspPose(); insp.g.position.copy(pose.pos); insp.g.quaternion.copy(pose.q).multiply(new T.Quaternion().setFromEuler(new T.Euler(0, insp.yaw, 0))); }
     gl.addEventListener('pointerdown', function (e) {
       if (e.button) return; moveLight(e);
-      if (insp) { drag = { kind: 'insp', x: e.clientX, y: e.clientY, r0: insp.yaw }; return; }
+      if (insp) { drag = { kind: 'insp', x: e.clientX, y: e.clientY, r0: insp.yaw, off: !stage.pick(e, [insp.g]).length }; return; }
       if (turning) return;
       var h = hitTest(e); if (!h) { drag = null; return; }
       if (h.zoneCard || (h.zone && zoneCards.length)) drag = { kind: 'strip', x: e.clientX, y: e.clientY, r0: zrot, h: h };
@@ -640,6 +641,7 @@
     function endDrag(e) {
       if (!drag) return; var d = drag; drag = null;
       if (!d.on) {
+        if (d.kind === 'insp') { if (d.off && insp) closeInspect(); return; }
         if (d.kind === 'card') inspect(d.h.which, d.h.i);
         else if (d.kind === 'strip' && d.h.zoneCard) inspect(null, null, d.h.zoneCard.cd);
         else if (d.kind === 'box') location.href = V.L.product(d.h.box.userData.p.h);
@@ -670,6 +672,8 @@
       }
     }
     gl.addEventListener('pointerup', endDrag);
+    /* a click anywhere off the card and its panel puts it back */
+    document.addEventListener('pointerdown', function (e) { if (insp && !gl.contains(e.target) && !ip.contains(e.target)) closeInspect(); });
     gl.addEventListener('pointercancel', function () { if (drag && drag.kind === 'card' && drag.g) { drag.inZ = false; endDrag({}); } else if (drag && drag.kind === 'turn' && drag.on) endDrag({}); else drag = null; });
     gl.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !drag && !insp) { spot.position.set(root.position.x + 0.8, 0.9, root.position.z + 0.5); stage.wake(100); } });
 
@@ -753,7 +757,7 @@
   /* the still's links: there before WebGL, and kept when there is none */
   function stillLinks() {
     var host = $('#lt'); if (!host) return;
-    fetch('still/spots.json').then(function (r) { return r.json(); }).then(function (o) {
+    fetch('still/spots.json?v=1209j').then(function (r) { return r.json(); }).then(function (o) {
       var sp = o[matchMedia('(min-width: 600px)').matches ? 'wide' : 'tall'] || [];
       $('.lt-links', host).innerHTML = sp.map(function (s) { if (s.zone) return '<p class="lt-zs" style="left:' + s.x + '%;top:' + s.y + '%;width:' + s.w + '%;height:' + s.hh + '%">Pick Compare on up to 3 cards to line them up here</p>'; var p = E.get(s.h); if (!p) return ''; return '<a href="' + V.L.product(s.h) + '" style="left:' + s.x + '%;top:' + s.y + '%;width:' + s.w + '%;height:' + s.hh + '%"><span class="sr">' + esc(E.short(p)) + ', ' + money(p.price) + '</span></a>'; }).join('');
     }).catch(function () {});

@@ -691,7 +691,10 @@
     var code = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; }).filter(function (c) { var r = E.search(c); return r.length > 2 && r.every(function (p) { return p.title.indexOf('(' + c) > -1; }); })[0];
     var ex = [];
     if (name) ex.push([name, 'card name']);
-    if (code) ex.push([code, 'set code']);
+    var opN = ['Trafalgar Law', 'Kaido', 'Dracule Mihawk'].filter(function (n) { return E.search(n).length; })[0];
+    if (opN) ex.push([opN, 'One Piece card']);
+    var oSet = ['Hyperia City', 'Glorious Victors', 'Homeworlds'].filter(function (n) { return E.search(n).length; })[0];
+    if (oSet) ex.push([oSet, 'set']); else if (code) ex.push([code, 'set code']);
     ex.push(['PSA 10', 'grade']);
     return ex;
   }
@@ -778,7 +781,7 @@
     var st = { sort: 'new', page: 1 }, ex = examples();
     var counts = E.countBy('type');
     $('#heroSub').textContent = 'Search ' + counts.Singles + ' singles and ' + counts.Graded + ' graded cards by name, set code, card number or grade.';
-    $('#lq').placeholder = 'Try ' + ex.slice(0, innerWidth < 600 ? 2 : 3).map(function (e) { return e[0]; }).join(', ');
+    $('#lq').placeholder = 'Try ' + ex.slice(0, innerWidth < 600 ? 1 : 2).map(function (e) { return e[0]; }).join(', ');
     $('#try').innerHTML = '<span>Try</span>' + ex.map(function (e) { return '<button type="button" data-try="' + esc(e[0]) + '" aria-label="Search ' + esc(e[0]) + ', a ' + e[1] + '">' + esc(e[0]) + '</button>'; }).join('');
     var input = $('#lq'), grid = $('#resGrid');
     function render() {
@@ -814,31 +817,49 @@
     render();
     var lastW = innerWidth; addEventListener('resize', debounce(function () { if (innerWidth !== lastW) { lastW = innerWidth; render(); } }, 200));
 
-    /* shop by set: the sets with the most singles and slabs */
-    var sets = {};
-    E.all.filter(isCard).forEach(function (p) { var s = E.parse(p).set; if (!s) return; var m = s.match(/^(.*?)\s*\(([A-Z0-9:]{2,8})\)/); if (!m) return; var k = m[2]; (sets[k] = sets[k] || { code: k, name: m[1], n: 0 }).n++; });
-    var topSets = Object.keys(sets).map(function (k) { return sets[k]; }).filter(function (s) { return s.n >= 5 && !/promo/i.test(s.name); }).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
-    /* a card-file drawer: one index card per set, tab with the set code, the newest single from that set */
-    var setCard = function (s, i) {
-      var hits = filt({ q: s.name, type: ['Singles', 'Graded'] }).list.length;
-      var nw = E.sort(E.all.filter(function (p) { return p.type === 'Singles' && p.imgs.length && (E.parse(p).set || '').indexOf('(' + s.code + ')') > -1; }), 'new')[0];
-      return '<li style="--i:' + i + ';--x:' + (i % 3) + '"><a href="' + L.shop({ q: s.name, type: ['Singles', 'Graded'] }) + '"><span class="tab">' + esc(s.code) + '</span><span class="ib"><span class="nm"><b>' + esc(s.name) + '</b><small>' + plural(hits, 'card') + ' in stock</small></span>' + (nw ? '<img src="' + E.img(nw.imgs[0], 160) + '" alt="" width="44" height="60" loading="lazy" decoding="async">' : '') + '</span></a></li>';
+    /* shop by set: one set from each game, the one with the most in stock */
+    var SETRX = / - ([^-]+?) \(([A-Za-z0-9\/]{2,8})\)\s*$/, NOTSET = /playmat|top ?loader|storage|sleeve|binder|deck box/i, bySet = {};
+    E.all.forEach(function (p) {
+      if (p.game === 'Other') return;
+      var name, code, m;
+      if (p.game === 'Pokémon') { if (!isCard(p)) return; m = (E.parse(p).set || '').match(/^(.*?)\s*\(([A-Z0-9:]{2,8})\)/); if (!m || /promo/i.test(m[1])) return; name = m[1]; code = m[2]; }
+      else { m = p.title.match(SETRX); if (!m || NOTSET.test(m[1])) return; name = m[1].replace(/^[A-Za-z0-9]+:\s*/, ''); code = m[2].replace(/\/$/, ''); }
+      var k = p.game + '|' + code, st = bySet[k] || (bySet[k] = { game: p.game, code: code, name: name, n: 0, list: [] });
+      st.n++; st.list.push(p);
+    });
+    var gameN = E.countBy('game'), perGame = {};
+    Object.keys(bySet).forEach(function (k) { var st = bySet[k], b = perGame[st.game]; if (!b || st.n > b.n) perGame[st.game] = st; });
+    var topSets = Object.keys(perGame).sort(function (a, b) { return (gameN[b] || 0) - (gameN[a] || 0); }).map(function (g) { return perGame[g]; }).slice(0, 14);
+    var setCard = function (st, i) {
+      var nw = E.sort(st.list.filter(function (p) { return p.imgs.length; }), 'new')[0], pk = st.game === 'Pokémon';
+      var href = pk ? L.shop({ q: st.name, type: ['Singles', 'Graded'] }) : L.shop({ q: st.name, game: [st.game] });
+      var tab = /[A-Za-z]/.test(st.code) ? st.code.toUpperCase() : 'Set ' + st.code;
+      return '<li style="--i:' + i + ';--x:' + (i % 3) + '"><a href="' + href + '"><span class="tab">' + esc(tab) + '</span><span class="ib"><span class="nm"><b>' + esc(st.name) + '</b><small>' + esc(E.gameName(st.game)) + ', ' + plural(st.n, pk ? 'card' : 'item') + ' in stock</small></span>' + (nw ? '<img src="' + E.img(nw.imgs[0], 160) + '" alt="" width="44" height="60" loading="lazy" decoding="async">' : '') + '</span></a></li>';
     };
     var half = Math.ceil(topSets.length / 2);
     $('#sets').innerHTML = [topSets.slice(0, half), topSets.slice(half)].filter(function (g) { return g.length; }).map(function (g) {
-      return '<div class="drw"><ol>' + g.map(function (s, i) { return setCard(s, i); }).join('') + '</ol><div class="drw-f" aria-hidden="true"><span>' + esc(g[0].code) + ' to ' + esc(g[g.length - 1].code) + '</span></div></div>';
+      return '<div class="drw"><ol>' + g.map(function (st, i) { return setCard(st, i); }).join('') + '</ol><div class="drw-f" aria-hidden="true"><span>' + esc(E.gameName(g[0].game)) + ' to ' + esc(E.gameName(g[g.length - 1].game)) + '</span></div></div>';
     }).join('');
+
+    /* rows take turns across games so one game can't fill a row */
+    var mixGames = function (list, n) {
+      var b = {}, order = [], out = [];
+      list.forEach(function (p) { if (!b[p.game]) { b[p.game] = []; order.push(p.game); } b[p.game].push(p); });
+      order.forEach(function (g) { b[g] = E.distinct(b[g], n); });
+      for (var r = 0; out.length < n; r++) { var any = false; order.forEach(function (g) { if (b[g][r] && out.length < n) { out.push(b[g][r]); any = true; } }); if (!any) break; }
+      return out;
+    };
 
     /* graded row */
     var gAll = E.all.filter(function (p) { return p.type === 'Graded'; }), gc = E.countBy('grader');
     $('#gchips').innerHTML = '<a class="pill" href="' + L.shop({ type: ['Graded'] }) + '">All graded <small>' + gAll.length + '</small></a>' + E.GRADERS.filter(function (g) { return gc[g]; }).map(function (g) { return '<a class="pill" href="' + L.shop({ type: ['Graded'], grader: [g] }) + '">' + g + ' <small>' + gc[g] + '</small></a>'; }).join('');
     var shownH = $$('#resGrid .lc').map(function (c) { return c.getAttribute('data-h'); });
-    var slabs = E.distinct(E.sort(gAll, 'high').filter(function (p) { return shownH.indexOf(p.h) < 0; }), 12);
+    var slabs = mixGames(E.sort(gAll, 'high').filter(function (p) { return p.game !== 'Other' && shownH.indexOf(p.h) < 0; }), 12);
     $('#slabs').innerHTML = slabs.map(function (p) { return card(p, { w: 220 }); }).join('');
 
     /* sealed row: different product lines, not the ones already in the hero */
     var heroH = ['celebrations-pokemon-center-elite-trainer-box-exclusive-celebrations-clb', 'gift-collection-one-piece-heroines-set-one-piece-promotion-cards-op-pr']; /* boxes on the light table */
-    var sealed = E.distinct(E.sort(E.all.filter(function (p) { return p.type === 'Sealed' && p.imgs.length && heroH.indexOf(p.h) < 0; }), 'new'), 12);
+    var sealed = mixGames(E.sort(E.all.filter(function (p) { return p.type === 'Sealed' && p.game !== 'Other' && p.imgs.length && heroH.indexOf(p.h) < 0; }), 'new'), 12);
     $('#sealed').innerHTML = sealed.map(function (p) { return card(p, { w: 220 }); }).join('');
     var fit = function () { oneRow(['#slabs', '#sealed']); };
     fit(); addEventListener('resize', debounce(fit, 150));

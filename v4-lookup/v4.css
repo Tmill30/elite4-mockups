@@ -1221,3 +1221,7 @@ b,strong{font-weight:700}
 .drw .nm{align-items:flex-start;text-align:left;order:0}
 .drw img{order:1;margin-left:auto}
 .drw a::after{top:auto;bottom:24px}
+.drw img{object-fit:contain;background:#fff}
+.cf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.drw{min-width:0}
+@media (max-width:759px){.cf{grid-template-columns:minmax(0,1fr)}}
