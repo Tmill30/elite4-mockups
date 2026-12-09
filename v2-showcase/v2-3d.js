@@ -992,7 +992,7 @@
      HOME hero, variant "podium" (?hero=podium): three white podiums in a bright studio,
      real boxes drop in and turn, next set every 6 s.
      ========================================================= */
-  var POD_SETS = [['lor_hyp', 'dri_box', 'mtg_ava'], ['ua_jjk', 'abyss', 'rb_rad'], ['ygo', 'sw_hw', 'ga']];
+  var POD_SETS = [['lor_hyp', 'dri_box', 'mtg_ava'], ['ua_jjk', 'abyss', 'rb_rad'], ['ygo', 'sw_hw', 'ga'], ['op_her', 'pre_etb', 'bt']];
   var POD = [{ x: -1.2, h: 0.3, ph: 0.86, spd: 0.92 }, { x: 0, h: 0.45, ph: 1.08, spd: 1 }, { x: 1.2, h: 0.18, ph: 0.86, spd: 1.08 }];
   function texSweep(T) {
     return canvasTex(T, 4, 512, function (x, w, h) {
@@ -1048,7 +1048,7 @@
     var build = function (k, slot) {
       var m = byKey[k]; if (!m || !m.p) return null;
       var obj = M.product(T, m, slot.d.ph, en), u = obj.userData;
-      if (u.w > 1.1) { obj = M.product(T, m, slot.d.ph * 1.1 / u.w, en); u = obj.userData; }
+      var cap = m.kind === 'box' ? 0.92 : 1.1; if (u.w > cap) { obj = M.product(T, m, slot.d.ph * cap / u.w, en); u = obj.userData; }
       obj.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } o.__slot = slot; });
       return { m: m, p: m.p, obj: obj, box: m.kind === 'box' };
     };
@@ -1071,7 +1071,7 @@
     view.resize = function (W, H) {
       var a = W / H, ph = a < 1.1, tan = Math.tan(15 * Math.PI / 180); cam.fov = 30;
       if (ph) { var visW = 4.05, visH = visW / a; geo = { ph: true, D: visH / (2 * tan), ly: 0.66 * visH / 2, cx: 0 }; }
-      else { var vH = 2.85 * clamp(1.75 / a, 0.9, 1.2), vW = vH * a; geo = { ph: false, D: vH / (2 * tan), ly: 0.98, cx: -0.12 * vW }; }
+      else { var vH = 2.85 * clamp(1.75 / a, 0.9, 1.2), vW = vH * a; geo = { ph: false, D: vH / (2 * tan), ly: 0.76, cx: -0.12 * vW }; }
     };
     view.frame = function (dt, now) {
       if (!RM && !paused && !held && view.ready && now - lastSet > 6000) showSet(setI + 1);
