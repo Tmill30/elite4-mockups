@@ -116,9 +116,8 @@
         var c = document.createElement('canvas'); c.width = c.height = 1;
         var x = c.getContext('2d'); x.drawImage(im, 0, 0, 1, 1);
         var d = x.getImageData(0, 0, 1, 1).data;
-        lid.color.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, T.SRGBColorSpace);
-        /* white boxes blow out under the table lamp: tone their faces down */
-        if ((0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]) / 255 > 0.62) mesh.material.forEach(function (mt) { mt.color.multiplyScalar(0.56); });
+        /* the lid faces the overhead lamp, so it is set darker than its average to land near the box colour */
+        lid.color.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, T.SRGBColorSpace).multiplyScalar(0.2);
         if (st) st.wake(150);
       } catch (e) {}
     }
@@ -260,8 +259,8 @@
       games.forEach(function (g) {
         if (models.length >= 6) return;
         var c = list.filter(function (m) { return m.game === g && m.p; });
-        /* pre_etb's front shows the whole box face; po_etb and mcx_upc fronts are cropped through the name or art */
-        var rank = { pre_etb: -1, po_etb: 1, mcx_upc: 1 };
+        /* meg_pc: whole front, dark box that reads on the lit mat; pre_etb is pale and washes out; po_etb and mcx_upc fronts are cropped */
+        var rank = { meg_pc: -2, pre_etb: -1, po_etb: 1, mcx_upc: 1 };
         c.sort(function (a, b) { return (a.kind === 'box' ? 0 : 1) - (b.kind === 'box' ? 0 : 1) || (rank[a.key] || 0) - (rank[b.key] || 0); });
         if (c[0]) models.push(c[0]);
       });
