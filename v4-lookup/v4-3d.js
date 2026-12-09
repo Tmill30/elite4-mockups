@@ -5,6 +5,18 @@
 (function () {
   'use strict';
   var E = window.E4, M = window.E4M, V = window.V4;
+
+  /* a V4-only model the shared kit does not have: Celebrations Pokemon Center ETB, faces flattened
+     from the store's own photo into v4-lookup/models/. Added to the kit's list here, the kit is not edited. */
+  var LOCAL = { clb_etb: { kind: 'box', game: 'Pok\u00e9mon', handle: 'celebrations-pokemon-center-elite-trainer-box-exclusive-celebrations-clb', title: 'Celebrations Pok\u00e9mon Center ETB', w: 585, h: 671, d: 362, front: '../../v4-lookup/models/clb_etb.front.webp', side: '../../v4-lookup/models/clb_etb.side.webp', top: '../../v4-lookup/models/clb_etb.top.webp', back: '../../v4-lookup/models/clb_etb.back.webp', sideAt: 'left' } };
+  var kitList = M.list, listV4 = null;
+  M.list = function () {
+    if (!listV4) listV4 = kitList().then(function (list) {
+      Object.keys(LOCAL).forEach(function (k) { var m = LOCAL[k]; m.key = k; m.p = E.get(m.handle) || null; if (m.p) list.push(m); });
+      return list;
+    });
+    return listV4;
+  };
   if (!E || !M || !V) return;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -307,7 +319,7 @@
 
     /* three sealed boxes from three games stand at the far edge (the hero rule: several sealed products) */
     var boxes = new T.Group(); scene.add(boxes);
-    var BOX_KEYS = ['po_etb', 'op_her', 'w40k'];
+    var BOX_KEYS = ['clb_etb', 'op_her', 'w40k'];
     BOX_KEYS.map(function (k) { for (var i = 0; i < list.length; i++) if (list[i].key === k && list[i].p) return list[i]; return null; }).filter(Boolean).forEach(function (m) {
       var g4 = M.product(T, m, 1.15, stage); g4.userData.p = m.p; fixTop(T, g4, m, stage);
       g4.traverse(function (o) { if (o.isMesh) o.userData.box = g4; });

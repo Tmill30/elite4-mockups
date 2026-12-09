@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://cdn.shopify.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
 <link rel="icon" href="../assets/logo-crop.png">
-<link rel="stylesheet" href="v4.css">
+<link rel="stylesheet" href="v4.css?v=1209c">
 <link rel="preload" as="image" href="still/wide.webp" media="(min-width:600px)" fetchpriority="high">
 <link rel="preload" as="image" href="still/tall.webp" media="(max-width:599px)" fetchpriority="high">
 </head>
@@ -59,8 +59,8 @@
 </section>
 <section class="setsec" aria-labelledby="h-sets">
   <div class="wrap">
-    <div class="sh"><div><h2 id="h-sets">Shop by set</h2><p>The sets with the most singles and graded cards in stock right now.</p></div></div>
-    <ol class="sets" id="sets"></ol>
+    <div class="sh"><div><h2 id="h-sets">Shop by set</h2><p>The sets with the most singles and graded cards in stock right now. Each card shows the newest single from that set.</p></div></div>
+    <div class="cf" id="sets"></div>
   </div>
 </section>
 <section class="slabsec" aria-labelledby="h-graded"><div class="wrap">
@@ -75,23 +75,31 @@
   <div class="wrap trio">
     <div class="t-week">
       <h2>This week at the shop</h2>
+      <div class="wkt" id="wkt" role="list" aria-label="Nights this week"></div>
       <ul class="wk" id="week"></ul>
       <div class="acts"><a class="btn" href="events.html">Full calendar</a><a class="btn line" href="https://elite4tradingcards.com/pages/tournament-sign-up" target="_blank" rel="noopener">Join on Discord</a></div>
     </div>
     <div class="t-sell">
       <h2>Selling cards?</h2>
-      <ol class="steps">
-        <li>Export a CSV of your cards from TCGplayer or Collectr.</li>
-        <li>Email it to <a class="link" href="mailto:e4tradingcards@gmail.com?subject=Selling%20my%20collection">e4tradingcards@gmail.com</a>.</li>
-      </ol>
-      <p>Sealed product is bought at 70 to 90 percent of market.</p>
-      <a class="btn line" href="sell.html">How selling works</a>
+      <p>Lay out what you have. The sell page opens with it already on the table.</p>
+      <div class="ms" id="ms">
+        <div class="ms-row" data-k="single"><span class="ms-l">Singles</span><span class="ms-lay"></span><button type="button" class="ms-b" data-d="-1" aria-label="One fewer single" disabled>&minus;</button><output class="ms-n">0</output><button type="button" class="ms-b" data-d="1" aria-label="Add a single">+</button></div>
+        <div class="ms-row" data-k="graded"><span class="ms-l">Graded</span><span class="ms-lay"></span><button type="button" class="ms-b" data-d="-1" aria-label="One fewer graded card" disabled>&minus;</button><output class="ms-n">0</output><button type="button" class="ms-b" data-d="1" aria-label="Add a graded card">+</button></div>
+        <div class="ms-row" data-k="sealed"><span class="ms-l">Sealed</span><span class="ms-lay"></span><button type="button" class="ms-b" data-d="-1" aria-label="One fewer sealed item" disabled>&minus;</button><output class="ms-n">0</output><button type="button" class="ms-b" data-d="1" aria-label="Add a sealed item">+</button></div>
+      </div>
+      <p class="ms-note">Sealed product is bought at 70 to 90 percent of market.</p>
+      <a class="btn line" id="msGo" href="sell.html">How selling works</a>
     </div>
     <div class="t-visit">
       <h2>Visit the shop</h2>
-      <span class="openb" id="openb"></span>
+      <div class="door" id="door">
+        <div class="door-s" id="openb"><b>Open</b><span></span></div>
+        <ul class="door-h">
+          <li data-d="mt"><span>Monday to Tuesday</span><span>10:30 AM to 5:30 PM</span></li>
+          <li data-d="ws"><span>Wednesday to Sunday</span><span>10:30 AM to 6:30 PM</span></li>
+        </ul>
+      </div>
       <p><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Elite+4+Trading+Cards+5321+William+Flinn+Hwy+Suite+2+Gibsonia+PA+15044" target="_blank" rel="noopener">5321 William Flinn Hwy, Suite 2<br>Gibsonia, PA 15044</a></p>
-      <p class="hrs2">Monday to Tuesday, 10:30 AM to 5:30 PM<br>Wednesday to Sunday, 10:30 AM to 6:30 PM</p>
       <a class="btn line" href="visit.html">Hours and contact</a>
     </div>
   </div>
@@ -101,8 +109,8 @@
 <script src="../assets/e/catalog.js"></script>
 <script src="../assets/e/events.js"></script>
 <script src="../assets/e/engine.js"></script>
-<script src="v4.js"></script>
+<script src="v4.js?v=1209c"></script>
 <script src="../assets/e/models.js"></script>
-<script src="v4-3d.js"></script>
+<script src="v4-3d.js?v=1209c"></script>
 </body>
 </html>

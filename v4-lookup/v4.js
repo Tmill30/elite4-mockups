@@ -699,7 +699,7 @@
   /* ---------------- HOME ---------------- */
   /* ---------- the hand: each game is a trading card, fanned out on home ---------- */
   /* cutout key and its source width (assets/hero/cutouts.json); drawn at most w/2 CSS px on desktop, w/3 on phones */
-  var CUTS = { 'Pokémon': ['po_etb', 839], 'Japanese Pokémon': ['abyss', 852], 'One Piece': ['op_her', 940], 'Lorcana': ['lor_hyp', 891], 'Riftbound': ['rb_rad', 752], 'Magic': ['mtg_ava', 956], 'Union Arena': ['ua_jjk', 771], 'Star Wars': ['sw_hw', 678], 'Warhammer 40k': ['w40k', 529], 'Warhammer AoS': ['aos', 375], 'Malediction': ['mal', 549], 'StarCraft': ['sc', 575], 'BattleTech': ['bt', 1200], 'Yu-Gi-Oh!': ['ygo', 990], 'Gundam': ['gun', 674], 'Grand Archive': ['ga', 998] };
+  var CUTS = { 'Pokémon': ['meg_pc', 870], 'Japanese Pokémon': ['abyss', 852], 'One Piece': ['op_her', 940], 'Lorcana': ['lor_hyp', 891], 'Riftbound': ['rb_rad', 752], 'Magic': ['mtg_ava', 956], 'Union Arena': ['ua_jjk', 771], 'Star Wars': ['sw_hw', 678], 'Warhammer 40k': ['w40k', 529], 'Warhammer AoS': ['aos', 375], 'Malediction': ['mal', 549], 'StarCraft': ['sc', 575], 'BattleTech': ['bt', 1200], 'Yu-Gi-Oh!': ['ygo', 990], 'Gundam': ['gun', 674], 'Grand Archive': ['ga', 998] };
   /* collection logos from data/collections.json that are real logos; the rest are photos, so those games show their name */
   var PKL = 'pokemon-logo-png_c057f478-01d0-40b2-8948-2be5509a6cac.webp?v=1749671501';
   var LOGOS = { 'Pokémon': PKL, 'Japanese Pokémon': PKL, 'Magic': 'Magic-The-Gathering-Logo-1993.png?v=1749672860', 'One Piece': 'One-Piece-Logo.png?v=1764127748', 'Lorcana': '800px-Disney_Lorcana_TCG_Logo_transparent.png?v=1749828004', 'Star Wars': 'SWTCG.webp?v=1749827883', 'Warhammer 40k': 'warhammer-logo-png_seeklogo-438364.png?v=1785856296', 'Union Arena': 'images.png?v=1758901493', 'Yu-Gi-Oh!': 'yugioh-logo.webp?v=1749827392', 'Grand Archive': 'grand-archive.png?v=1796311737' };
@@ -818,7 +818,16 @@
     var sets = {};
     E.all.filter(isCard).forEach(function (p) { var s = E.parse(p).set; if (!s) return; var m = s.match(/^(.*?)\s*\(([A-Z0-9:]{2,8})\)/); if (!m) return; var k = m[2]; (sets[k] = sets[k] || { code: k, name: m[1], n: 0 }).n++; });
     var topSets = Object.keys(sets).map(function (k) { return sets[k]; }).filter(function (s) { return s.n >= 5 && !/promo/i.test(s.name); }).sort(function (a, b) { return b.n - a.n; }).slice(0, 12);
-    $('#sets').innerHTML = topSets.map(function (s) { var hits = filt({ q: s.name, type: ['Singles', 'Graded'] }).list.length; return '<li><a href="' + L.shop({ q: s.name, type: ['Singles', 'Graded'] }) + '"><b>' + esc(s.code) + '</b><span>' + esc(s.name) + '</span><small>' + plural(hits, 'card') + '</small></a></li>'; }).join('');
+    /* a card-file drawer: one index card per set, tab with the set code, the newest single from that set */
+    var setCard = function (s, i) {
+      var hits = filt({ q: s.name, type: ['Singles', 'Graded'] }).list.length;
+      var nw = E.sort(E.all.filter(function (p) { return p.type === 'Singles' && p.imgs.length && (E.parse(p).set || '').indexOf('(' + s.code + ')') > -1; }), 'new')[0];
+      return '<li style="--i:' + i + ';--x:' + (i % 3) + '"><a href="' + L.shop({ q: s.name, type: ['Singles', 'Graded'] }) + '"><span class="tab">' + esc(s.code) + '</span><span class="ib"><span class="nm"><b>' + esc(s.name) + '</b><small>' + plural(hits, 'card') + ' in stock</small></span>' + (nw ? '<img src="' + E.img(nw.imgs[0], 160) + '" alt="" width="44" height="60" loading="lazy" decoding="async">' : '') + '</span></a></li>';
+    };
+    var half = Math.ceil(topSets.length / 2);
+    $('#sets').innerHTML = [topSets.slice(0, half), topSets.slice(half)].filter(function (g) { return g.length; }).map(function (g) {
+      return '<div class="drw"><ol>' + g.map(function (s, i) { return setCard(s, i); }).join('') + '</ol><div class="drw-f" aria-hidden="true"><span>' + esc(g[0].code) + ' to ' + esc(g[g.length - 1].code) + '</span></div></div>';
+    }).join('');
 
     /* graded row */
     var gAll = E.all.filter(function (p) { return p.type === 'Graded'; }), gc = E.countBy('grader');
@@ -828,7 +837,7 @@
     $('#slabs').innerHTML = slabs.map(function (p) { return card(p, { w: 220 }); }).join('');
 
     /* sealed row: different product lines, not the ones already in the hero */
-    var heroH = ['pokemon-tcg-mega-evolutions-me3-perfect-order-elite-trainer', 'gift-collection-one-piece-heroines-set-one-piece-promotion-cards-op-pr']; /* boxes on the light table */
+    var heroH = ['celebrations-pokemon-center-elite-trainer-box-exclusive-celebrations-clb', 'gift-collection-one-piece-heroines-set-one-piece-promotion-cards-op-pr']; /* boxes on the light table */
     var sealed = E.distinct(E.sort(E.all.filter(function (p) { return p.type === 'Sealed' && p.imgs.length && heroH.indexOf(p.h) < 0; }), 'new'), 12);
     $('#sealed').innerHTML = sealed.map(function (p) { return card(p, { w: 220 }); }).join('');
     var fit = function () { oneRow(['#slabs', '#sealed']); };
@@ -838,9 +847,37 @@
     var now = E.nowISO(), today = E.todayISO(), nowMin = +now.slice(11, 13) * 60 + +now.slice(14, 16);
     var evs = E.events(today, E.addDays(today, 6)).filter(function (e) { return e.day > today || (e.endMin > e.min ? e.endMin : 1440) > nowMin; }).slice(0, 6);
     $('#week').innerHTML = evs.length ? evs.map(function (e) { return '<li' + (e.day === today ? ' class="td"' : '') + '><time datetime="' + esc(e.start) + '"><b>' + (e.day === today ? 'Today' : DOW[dObj(e.day).getDay()]) + '</b>' + esc(e.time) + '</time><span><b>' + esc(e.title) + '</b>' + esc(e.game) + '</span></li>'; }).join('') : '<li class="none">No events on the calendar this week.</li>';
+    /* night tabs: one per day from today, coloured like the events binder, each opens that night */
+    var DVC = ['#7A1F3D', '#1B2A7A', '#4B1B8F', '#0D5C73', '#1F5E3A', '#5A2E86', '#0E3F7A'];
+    var wkAll = E.events(today, E.addDays(today, 6));
+    $('#wkt').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+      var d = E.addDays(today, i), dt = dObj(d), n = wkAll.filter(function (e) { return e.day === d; }).length;
+      return '<a role="listitem" class="wkt-t' + (n ? '' : ' none') + '" style="--c:' + DVC[(dt.getDay() + 6) % 7] + '" href="events.html?d=' + d + '" aria-label="' + (i ? DOW[dt.getDay()] : 'Today') + ' ' + dt.getDate() + ', ' + plural(n, 'event') + '"><b>' + (i ? DOW[dt.getDay()] : 'Today') + '</b><span>' + dt.getDate() + '</span><small aria-hidden="true">' + (n ? new Array(Math.min(n, 4) + 1).join('\u25CF') : '\u00A0') + '</small></a>';
+    }).join('');
+    $$('#week li').forEach(function (li) { var t = $('time', li), d = t && t.getAttribute('datetime').slice(0, 10); if (d) li.style.setProperty('--c', DVC[(dObj(d).getDay() + 6) % 7]); });
+
+    /* door sign */
     var h = E.hours();
-    $('#openb').className = 'openb' + (h.open ? '' : ' c');
-    $('#openb').innerHTML = '<i></i>' + esc(h.text);
+    $('#door').className = 'door' + (h.open ? '' : ' c');
+    $('#openb').innerHTML = '<b>' + (h.open ? 'Open' : 'Closed') + '</b><span>' + esc(h.text.replace(/^(Open now|Closed), /, '')) + '</span>';
+    $$('#door .door-h li').forEach(function (li) { var mt = li.getAttribute('data-d') === 'mt'; li.classList.toggle('on', mt ? (h.wd === 1 || h.wd === 2) : (h.wd === 0 || h.wd > 2)); });
+
+    /* mini sell table: the counts go along to the sell page */
+    var MS = { single: 0, graded: 0, sealed: 0 };
+    $('#ms').addEventListener('click', function (e) {
+      var b = e.target.closest('.ms-b'); if (!b) return;
+      var row = b.closest('.ms-row'), k = row.getAttribute('data-k'), d = +b.getAttribute('data-d');
+      MS[k] = Math.max(0, Math.min(30, MS[k] + d));
+      $('.ms-n', row).textContent = MS[k];
+      $('[data-d="-1"]', row).disabled = !MS[k];
+      var lay = $('.ms-lay', row);
+      if (d > 0 && MS[k] <= 8) { var sp = document.createElement('i'); sp.style.setProperty('--r', ((Math.random() - 0.5) * 9).toFixed(1) + 'deg'); lay.appendChild(sp); if (!RM && sp.animate) sp.animate([{ transform: 'translateY(-14px) rotate(var(--r))', opacity: 0 }, { transform: 'rotate(var(--r))', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' }); }
+      if (d < 0 && MS[k] < 8 && lay.lastElementChild) lay.removeChild(lay.lastElementChild);
+      var q = Object.keys(MS).filter(function (x) { return MS[x]; }), go = $('#msGo');
+      go.href = 'sell.html' + (q.length ? '?' + q.map(function (x) { return x + '=' + MS[x]; }).join('&') : '');
+      go.textContent = q.length ? 'Take these to the sell page' : 'How selling works';
+      if (b.disabled) $('[data-d="1"]', row).focus();
+    });
   };
 
   /* ---------------- SHOP ---------------- */
@@ -1148,7 +1185,8 @@
   pages.events = function () {
     var u = new URLSearchParams(location.search), today = E.todayISO(), now = E.nowISO();
     var nowMin = +now.slice(11, 13) * 60 + +now.slice(14, 16);
-    var st = { ws: u.get('week') || weekStart(today), g: (u.get('game') || '').split(',').filter(Boolean) };
+    var dQ = /^\d{4}-\d{2}-\d{2}$/.test(u.get('d') || '') ? u.get('d') : null;
+    var st = { ws: u.get('week') || weekStart(dQ || today), g: (u.get('game') || '').split(',').filter(Boolean), d: dQ };
     var minWs = weekStart(today), maxWs = weekStart(E.addDays(today, 56));
     if (st.ws < minWs) st.ws = minWs; if (st.ws > maxWs) st.ws = maxWs;
     var all = E.events(minWs, E.addDays(today, 90));
@@ -1286,6 +1324,8 @@
       sync(k);
       if (b.disabled) $('[data-d="1"]', row).focus();
     });
+    var u = new URLSearchParams(location.search);
+    Object.keys(N).forEach(function (k) { var n = Math.min(30, Math.max(0, parseInt(u.get(k), 10) || 0)), plus = $('.sl-row[data-k="' + k + '"] [data-d="1"]', t); for (var i = 0; i < n && plus; i++) plus.click(); });
   }
   pages.sell = function () {
     initSellTable();
