@@ -101,6 +101,32 @@
   }
 
   /* the tote you carry from the counter to your table */
+  /* sealed box models sample their top face by stretching the front's top row into stripes;
+     swap it for a solid lid in the box's own average colour */
+  function cleanLid(T, g, st) {
+    if (!g || g.userData.kind !== 'box') return;
+    var mesh = g.children[0], lid = mesh && mesh.material && mesh.material[2];
+    if (!lid || !lid.map) return;
+    var src = lid.map;
+    lid.map = null; lid.color.set(0x3a3f55); lid.roughness = 0.55; lid.needsUpdate = true;
+    /* the glossy front catches the lamp as a white glare */
+    mesh.material[4].roughness = 0.6;
+    function paint(im) {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 1;
+        var x = c.getContext('2d'); x.drawImage(im, 0, 0, 1, 1);
+        var d = x.getImageData(0, 0, 1, 1).data;
+        lid.color.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, T.SRGBColorSpace);
+        /* white boxes blow out under the table lamp: tone their faces down */
+        if ((0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]) / 255 > 0.62) mesh.material.forEach(function (mt) { mt.color.multiplyScalar(0.56); });
+        if (st) st.wake(150);
+      } catch (e) {}
+    }
+    var im = src.image, m = g.userData.model;
+    if (im && im.width) { paint(im); return; }
+    im = new Image(); im.onload = function () { paint(im); }; im.src = E4.asset + 'models/' + m.top;
+  }
+
   function makeTote(T, k) {
     var tote = new T.Group(), tp = new T.CanvasTexture(totePrint()); tp.colorSpace = T.SRGBColorSpace;
     var cloth = new T.MeshStandardMaterial({ color: 0x3b2a8f, roughness: 0.9 }), print = new T.MeshStandardMaterial({ map: tp, roughness: 0.95 });
@@ -234,15 +260,17 @@
       games.forEach(function (g) {
         if (models.length >= 6) return;
         var c = list.filter(function (m) { return m.game === g && m.p; });
-        c.sort(function (a, b) { return (a.kind === 'box' ? 0 : 1) - (b.kind === 'box' ? 0 : 1); });
+        /* pre_etb's front shows the whole box face; po_etb and mcx_upc fronts are cropped through the name or art */
+        var rank = { pre_etb: -1, po_etb: 1, mcx_upc: 1 };
+        c.sort(function (a, b) { return (a.kind === 'box' ? 0 : 1) - (b.kind === 'box' ? 0 : 1) || (rank[a.key] || 0) - (rank[b.key] || 0); });
         if (c[0]) models.push(c[0]);
       });
-      var st = M.stage(T, stageEl, { fov: 30, shadows: true, exposure: 1.4 });
+      var st = M.stage(T, stageEl, { fov: 30, shadows: true, exposure: 1.18 });
       var S = st.scene, cam = st.camera, tw = Tweens();
       host.classList.add('gl');
 
       /* room, table, mat, lamp */
-      var floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0x1c2658, roughness: 1 }));
+      var floor = new T.Mesh(new T.PlaneGeometry(30, 30), new T.MeshStandardMaterial({ color: 0x121a44, roughness: 1 }));
       floor.rotation.x = -Math.PI / 2; floor.position.y = -0.95; floor.receiveShadow = true; S.add(floor);
       var wood = new T.MeshStandardMaterial({ color: 0x3a281c, roughness: 0.62 });
       var top = new T.Mesh(new T.BoxGeometry(4.5, 0.12, 2.8), wood); top.position.y = -0.06; top.receiveShadow = true; S.add(top);
@@ -254,11 +282,11 @@
       shade.position.y = 2.75; S.add(shade);
       var bulb = new T.Mesh(new T.SphereGeometry(0.13, 20, 12), new T.MeshBasicMaterial({ color: 0xfff1d6 })); bulb.position.y = 2.58; S.add(bulb);
       var cord = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 6, 6), new T.MeshBasicMaterial({ color: 0x05081a })); cord.position.y = 5.96; S.add(cord);
-      var spot = new T.SpotLight(0xfff0d8, 34, 12, 0.85, 0.7, 1.0); spot.position.set(0, 2.6, 0); spot.target.position.set(0, 0, 0.1);
+      var spot = new T.SpotLight(0xfff0d8, 30, 11, 0.8, 0.7, 1.1); spot.position.set(0, 2.6, 0); spot.target.position.set(0, 0, 0.1);
       spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004; S.add(spot); S.add(spot.target);
-      S.add(new T.HemisphereLight(0xb4c4ff, 0x2a3166, 1.15));
-      var fill = new T.DirectionalLight(0xfff4e6, 0.9); fill.position.set(0, 3, 5); S.add(fill);
-      var rim = new T.DirectionalLight(0x8f6bff, 0.7); rim.position.set(-3, 2, -4); S.add(rim);
+      S.add(new T.HemisphereLight(0xa9bbff, 0x1a2050, 0.75));
+      var fill = new T.DirectionalLight(0xfff4e6, 0.45); fill.position.set(0, 3, 5); S.add(fill);
+      var rim = new T.DirectionalLight(0x8f6bff, 0.55); rim.position.set(-3, 2, -4); S.add(rim);
 
       /* event cards, two rows in date order */
       var cards = [], CH = 0.56, cols = Math.ceil(evs.length / 2);
@@ -285,6 +313,9 @@
       var boxes = [], span = 2.9;
       models.forEach(function (m, i) {
         var g = M.product(T, m, m.kind === 'box' ? 0.46 : 0.52, st);
+        /* display boxes are stacked cut-out layers; from the high table camera they ghost along the top edge, so pack them tight */
+        cleanLid(T, g, st);
+        if (g.userData.kind === 'standee') { g.children.forEach(function (c) { c.position.z *= 0.12; }); g.userData.d *= 0.12; }
         var x = models.length > 1 ? -span / 2 + span * i / (models.length - 1) : 0;
         g.position.set(x, 0, -1.02); g.rotation.y = -x * 0.08;
         g.userData.pick = { kind: 'pr', i: i, m: m }; g.userData.home = { p: g.position.clone(), ry: g.rotation.y };
@@ -565,7 +596,7 @@
         var rim = new T.DirectionalLight(0x9b7bff, 0.8); rim.position.set(-2.5, 1.6, -2.5); S.add(rim);
         var sheen = new T.PointLight(0xffffff, 0, 4, 1.6); sheen.position.set(0, 1, 1.4); S.add(sheen);
         var obj, H, texW = 0;
-        if (o.model) { obj = M.product(T, o.model, 1, st); H = 1; }
+        if (o.model) { obj = M.product(T, o.model, 1, st); cleanLid(T, obj, st); H = 1; }
         else {
           var fT = new T.CanvasTexture(o.front), bT = new T.CanvasTexture(o.back || backOnRequest());
           fT.colorSpace = bT.colorSpace = T.SRGBColorSpace; fT.anisotropy = bT.anisotropy = 8;
