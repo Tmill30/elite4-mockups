@@ -78,23 +78,24 @@
     var mirror = new T.Group(); counter.add(mirror);
     var fade = function (mm) { var c = mm.clone(); c.transparent = true; c.opacity = 0.3; c.side = 2; c.depthWrite = false; return c; };
     var lip = new T.Mesh(new T.BoxGeometry(18.04, 0.035, 0.04), new T.MeshBasicMaterial({ color: CYAN })); lip.position.set(0, 0.0, 2.51); counter.add(lip);
-    var glow = glowMesh(T, 6.4); glow.position.y = 0.006; glow.renderOrder = 3; counter.add(glow);
+    /* a hard white pool of light from a lamp above, instead of a glow ring */
+    var lamp = new T.SpotLight(0xffffff, 120, 30, 0.42, 0.55, 1.4); lamp.position.set(0.6, 9, 4); lamp.target.position.set(0.6, 0, 0); sc.add(lamp); sc.add(lamp.target);
     var items = [], cur = -1, hover = -1, sel = 0, insp = -1, boxTurn = false;
     var orb = M.orbit(host, { yawOnly: true, yawMin: -0.55, yawMax: 0.55, speed: 0.006, onChange: function () { st.wake(400); }, onHover: hoverAt });
     function shortName(m, slide) { var d = $('.prod img[src*="/' + m.key + '.webp"]', slide); var ch = d && d.parentNode.querySelector('.chip small'); return ch ? ch.textContent : m.title; }
     /* boxes stand side by side by their real widths, alternating a little forward and back */
     var span = 7;
     function layout(gs) {
-      var n = gs.length, gap = 0.4, ws = gs.map(function (g) { return g.userData.w * 0.94; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (n - 1), x = -tot / 2;
+      var n = gs.length, gap = 0.15, ws = gs.map(function (g) { return g.userData.w * 0.94; }), tot = ws.reduce(function (a, b) { return a + b; }, 0) + gap * (n - 1), x = -tot / 2;
       span = Math.max(4.2, tot);
-      return gs.map(function (g, i) { var c = x + ws[i] / 2; x += ws[i] + gap; return { x: c, z: (i % 2 ? -0.3 : 0.25), yaw: (i - (n - 1) / 2) * -0.14 }; });
+      return gs.map(function (g, i) { var c = x + ws[i] / 2; x += ws[i] + gap; var r = (i - (n - 1) / 2); return { x: c, z: 0.9 - Math.abs(r) * 0.9 + (i % 2 ? -0.35 : 0.2), yaw: r * -0.32 }; });
     }
     function live() { return items.filter(function (it) { return !it.leave; }); }
     function show(si) {
       if (si === cur) return; cur = si; exitInspect(true);
       items.forEach(function (it) { it.leave = true; it.ty = -0.2; it.tx = it.x + 6; it.ts = 0.6; it.delay = 0; });
       var keys = keysOf(slides[si]).filter(function (k) { return byKey[k]; });
-      var gs = keys.map(function (k) { return M.product(T, byKey[k], hOf(byKey[k], 1.9), st); }), L = layout(gs);
+      var gs = keys.map(function (k) { return M.product(T, byKey[k], hOf(byKey[k], 3.0), st); }), L = layout(gs);
       if (st.onResize) st.onResize(st.size().w, st.size().h);
       keys.forEach(function (k, i) {
         var m = byKey[k], g = gs[i], it = { m: m, g: g, x: L[i].x, z: L[i].z, yaw: L[i].yaw, name: shortName(m, slides[si]) };
@@ -103,7 +104,7 @@
         it.cx = L[i].x - 1.2; it.cy = 3.2; it.cz = L[i].z; it.cs = 1; it.cyaw = L[i].yaw - 0.7;
         it.tx = L[i].x; it.ty = 0; it.tz = L[i].z; it.ts = 1; it.tyaw = L[i].yaw; it.delay = 0.25 + i * 0.1;
         if (RM) { it.cx = it.tx; it.cy = 0; it.cyaw = it.tyaw; it.delay = 0; }
-        it.gm = M.product(T, m, hOf(m, 1.9), st);
+        it.gm = M.product(T, m, hOf(m, 3.0), st);
         it.gm.traverse(function (o) { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(fade) : fade(o.material); o.renderOrder = 1; });
         counter.add(g); mirror.add(it.gm); items.push(it);
       });
@@ -168,8 +169,23 @@
     host.addEventListener('pointermove', function (e) { if (insp > -1 && dragX !== null) { turnInsp((e.clientX - dragX) * 0.012); dragX = e.clientX; } });
     addEventListener('pointerup', function () { dragX = null; });
     var v3 = new T.Vector3(), tagEls = [];
+    /* camera: starts nose to the box art, pulls back to the counter, then drifts */
+    var camEnd = { x: 0, y: 2, z: 10, lx: 0, ly: 1.1 }, intro = RM ? 1 : 0, clock = 0;
+    var ease = function (x) { return 1 - Math.pow(1 - x, 3); };
+    function place(e, sway) {
+      cam.position.set(e.x + sway, e.y + sway * 0.12, e.z); cam.lookAt(e.lx + sway * 0.4, e.ly, 0);
+    }
     st.onFrame(function (dt) {
       var busy = orb.update(dt), k = RM ? 1 : Math.min(1, dt * 7.5);
+      clock += dt;
+      if (intro < 1) {
+        intro = Math.min(1, intro + dt / 3.0); var e = ease(intro), L0 = live(), c = L0[Math.min(1, L0.length - 1)];
+        var fx = c ? c.tx : 0, fy = c ? c.g.userData.h * 0.55 : 1.2;
+        cam.position.set(lerp(fx - 0.2, camEnd.x, e), lerp(fy, camEnd.y, e), lerp(2.3, camEnd.z, e));
+        cam.lookAt(lerp(fx, camEnd.lx, e), lerp(fy, camEnd.ly, e), 0);
+        busy = true;
+      } else if (!RM && insp < 0) { place(camEnd, Math.sin(clock * 0.32) * 0.35); busy = true; }
+      else place(camEnd, 0);
       if (insp > -1) orb.yaw = 0;
       counter.rotation.y = orb.yaw;
       var L2 = live();
@@ -196,8 +212,11 @@
     });
     st.onResize = function (w, h) {
       /* fit the row of boxes (about 7 units wide, 3.4 tall) into whatever shape the host has */
-      var a = w / h, t = Math.tan(15 * Math.PI / 180), dist = Math.max((span + 0.9) / (2 * t * a), 3.1 / (2 * t)) + 0.6;
-      cam.position.set(0, 2.3 + dist * 0.11, dist); cam.lookAt(0, a < 1.7 ? 1.3 : 0.95, 0);
+      var a = w / h, t = Math.tan(15 * Math.PI / 180), wide = w >= 900, share = wide ? 0.56 : 1;
+      var dist = Math.max((span - 0.4) / (2 * t * a * share), 4.2 / (2 * t)) + 0.2;
+      var off = wide ? -dist * t * a * (1 - share) * 0.95 : 0;
+      camEnd = { x: off, y: 1.5 + dist * 0.1, z: dist, lx: off, ly: wide ? 1.25 : 1.3 }; lip.visible = !wide;
+      if (intro >= 1) place(camEnd, 0);
     };
     st.onResize(st.size().w, st.size().h);
     document.addEventListener('v1:slide', function (e) { show(e.detail); });
