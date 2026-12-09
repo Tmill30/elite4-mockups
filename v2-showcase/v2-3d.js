@@ -376,6 +376,164 @@
     return view;
   }
 
+  /* =========================================================
+     HOME hero: the shop shelf after hours, lit by a flashlight.
+     The pointer is the beam (a SpotLight aimed at the raycast hit); idle, it sweeps then drifts.
+     ========================================================= */
+  var LINEUP = [['mcx_upc', 0.5], ['op_her', 0.47], ['pre_etb', 0.53], ['lor_hyp', 0.47], ['mtg_ava', 0.44], ['bt', 0.4]];
+  function texSlat(T) {
+    if (TX.slat) return TX.slat;
+    var t = canvasTex(T, 256, 256, function (x, w, h) {
+      x.fillStyle = '#1a2142'; x.fillRect(0, 0, w, h);
+      for (var y = 0; y < h; y += 32) { x.fillStyle = '#080b1f'; x.fillRect(0, y, w, 5); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, y + 5, w, 1); }
+      for (var i = 0; i < 700; i++) { x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.03).toFixed(3) + ')'; x.fillRect(Math.random() * w, Math.random() * h, 2, 1); }
+    });
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(12, 4);
+    return (TX.slat = t);
+  }
+  function tagTex(T, p) {
+    return canvasTex(T, 320, 120, function (x, w, h) {
+      x.fillStyle = '#f3f0e6'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#4163E5'; x.fillRect(0, 0, 10, h);
+      x.fillStyle = '#0b1440'; x.textBaseline = 'top'; x.font = '600 22px Inter, system-ui, sans-serif';
+      var n = E.short(p), full = n; while (x.measureText(n + '...').width > w - 40 && n.length > 4) n = n.slice(0, -1);
+      x.fillText(n === full ? n : n.trim() + '...', 26, 16);
+      x.font = '800 46px Inter, system-ui, sans-serif'; x.fillText(money(p.price), 26, 52);
+    });
+  }
+
+  function shelfView(en, list, host, ui) {
+    var T = en.T, r = en.renderer, scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1.8, 0.05, 40);
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    var byKey = {}; list.forEach(function (m) { byKey[m.key] = m; });
+    scene.add(new T.HemisphereLight(0x7484bd, 0x0b0f26, RM ? 0.95 : 0.55));
+    var fill = new T.DirectionalLight(0xa9b8ff, RM ? 0.6 : 0.35); fill.position.set(-2, 2.5, 3); scene.add(fill);
+    var spot = new T.SpotLight(0xfff1dc, RM ? 13 : 19, 10, 0.21, 0.68, 1.3);
+    spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.002; spot.shadow.normalBias = 0.01;
+    scene.add(spot); scene.add(spot.target);
+
+    var wall = new T.Mesh(new T.PlaneGeometry(14, 4), new T.MeshStandardMaterial({ map: texSlat(T), roughness: 0.85 }));
+    wall.position.set(0, 1.2, -0.42); wall.receiveShadow = true; scene.add(wall);
+    var plank = new T.Mesh(new T.BoxGeometry(14, 0.035, 0.64), new T.MeshStandardMaterial({ color: 0x1e2548, roughness: 0.5, metalness: 0.35 }));
+    plank.position.set(0, -0.0175, -0.1); plank.receiveShadow = true; scene.add(plank);
+    var rail = new T.Mesh(new T.BoxGeometry(14, 0.075, 0.014), new T.MeshStandardMaterial({ color: 0x121a40, roughness: 0.6, metalness: 0.2 }));
+    rail.position.set(0, -0.03, 0.225); scene.add(rail);
+    var cab = new T.Mesh(new T.BoxGeometry(14, 2, 0.6), new T.MeshStandardMaterial({ color: 0x080c22, roughness: 0.9 }));
+    cab.position.set(0, -1.07, -0.1); cab.receiveShadow = true; scene.add(cab);
+
+    var items = [], pick = [wall, plank, rail, cab], GAP = 0.06, total = -GAP;
+    LINEUP.forEach(function (e) {
+      var m = byKey[e[0]]; if (!m || !m.p) return;
+      var obj = M.product(T, m, e[1], en);
+      obj.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      var u = obj.userData; total += u.w + GAP;
+      items.push({ m: m, p: m.p, obj: obj, w: u.w, h: u.h, d: u.d || 0.02, box: m.kind === 'box', t: 0 });
+    });
+    var x = -total / 2;
+    items.forEach(function (it) {
+      var holder = new T.Group(); holder.add(it.obj);
+      holder.position.set(x + it.w / 2, 0, it.box ? -0.33 + it.d / 2 : -0.2); x += it.w + GAP;
+      it.holder = holder; it.home = holder.position.clone(); scene.add(holder);
+      var tag = new T.Mesh(new T.PlaneGeometry(0.15, 0.056), new T.MeshStandardMaterial({ map: tagTex(T, it.p), roughness: 0.7 }));
+      tag.position.set(it.home.x, -0.03, 0.233); scene.add(tag);
+      it.obj.traverse(function (o) { o.__item = it; });
+      pick.push(it.obj);
+    });
+
+    var view = { host: host, scene: scene, cam: cam, ready: false, items: items };
+    var geo = { D: 3, ly: 0.2, cx: 0, A: 0.9, ph: false };
+    var centre = items[2] || items[0];
+    view.resize = function (W, H) {
+      var a = W / H, ph = a < 1.1;
+      cam.fov = ph ? 34 : 30;
+      var visW = ph ? 0.98 : 2.55, visH = visW / a, f = ph ? 0.5 : 0.57;
+      geo = { ph: ph, D: visH / (2 * Math.tan(cam.fov * Math.PI / 360)), ly: (2 * f - 1) * visH / 2, cx: ph && centre ? centre.home.x : 0, A: visW * 0.36 };
+    };
+
+    var aim = new T.Vector3(-0.9, 0.27, 0), goal = aim.clone(), lastIn = 0, lock = null, lockUntil = 0, open = null, t0 = -1;
+    function litItem() {
+      for (var i = 0; i < items.length; i++) { var it = items[i]; if (Math.abs(aim.x - it.holder.position.x) < it.w / 2 + 0.02 && aim.y < it.h + 0.12) return it; }
+      return null;
+    }
+    view.lit = litItem;
+    view.light = function (it) { lock = it; lockUntil = performance.now() + 9000; en.wake(1200); };
+    view.open = function (it) {
+      if (open === it) return;
+      if (open) open.goal = 0;
+      open = it; it.goal = 1; lock = it; lockUntil = Infinity;
+      if (RM) it.t = 1;
+      ui.show(it); en.wake(1500);
+    };
+    view.close = function () {
+      if (!open) return; open.goal = 0; if (RM) open.t = 0;
+      lockUntil = performance.now() + 2500; open = null; ui.hide(); en.wake(1500);
+    };
+    view.isOpen = function () { return !!open; };
+    view.current = function () { return open; };
+
+    view.frame = function (dt, now) {
+      if (t0 < 0) t0 = now;
+      var s = (now - t0) / 1000, busy = !RM || s < 5, A = geo.A, cx = geo.cx;
+      if (lock && now > lockUntil) lock = null;
+      if (lock) goal.set(lock.holder.position.x, lock.h * 0.55 + lock.holder.position.y, lock.holder.position.z + 0.1);
+      else if (lastIn && now - lastIn < 3500) { /* the pointer holds the beam */ }
+      else if (RM) goal.set(cx, 0.28, 0);
+      else if (s < 2) goal.set(cx - A, 0.27, 0);
+      else if (s < 4.6) { var k = ease((s - 2) / 2.6); goal.set(cx - A + 2 * A * k, 0.27 + 0.06 * Math.sin(k * Math.PI), 0); }
+      else { var d = s - 4.6; goal.set(cx + A * Math.cos(d * 0.21), 0.27 + 0.08 * Math.sin(d * 0.37), 0); }
+      var q = (RM && !lock) ? 1 : Math.min(1, dt * (lock || lastIn ? 9 : 3.5));
+      aim.lerp(goal, q);
+      if (aim.distanceTo(goal) > 0.002) busy = true;
+
+      items.forEach(function (it) {
+        var g = it.goal || 0;
+        if (it.t !== g) { it.t = g > it.t ? Math.min(g, it.t + dt / 0.7) : Math.max(g, it.t - dt / 0.55); busy = true; }
+        var e = ease(it.t);
+        it.holder.position.set(it.home.x, it.home.y + 0.05 * e, it.home.z + (geo.ph ? 0.36 : 0.42) * e);
+        it.obj.rotation.y = e * ((it.box ? -0.55 : -0.32) + (RM ? 0 : Math.sin(s * 0.7) * 0.12));
+        if (it.t > 0 && !RM) busy = true;
+      });
+      var fo = open ? ease(open.t) : 0, ox = open ? (open.holder.position.x - cx) * 0.5 * fo : 0;
+      var px = cx + ox + (RM ? 0 : (aim.x - cx) * 0.035), D = geo.D;
+      cam.position.set(px, geo.ly + 0.12 + 0.12 * fo, D); cam.lookAt(px, geo.ly + 0.14 * fo, 0);
+      spot.intensity = (RM ? 13 : 19) * (1 - 0.35 * fo);
+      spot.position.set(cam.position.x + 0.3, cam.position.y + 0.12, cam.position.z - 0.25);
+      spot.target.position.copy(aim); spot.target.updateMatrixWorld();
+      return busy;
+    };
+    view.after = function () { if (open || ui.closing()) ui.place(open ? view.rect(open) : null); };
+    view.rect = function (it) {
+      var b = new T.Box3().setFromObject(it.obj), xs = [], ys = [], v = new T.Vector3();
+      for (var i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z); var p = en.project(v); xs.push(p.x); ys.push(p.y); }
+      return { l: Math.min.apply(0, xs), r: Math.max.apply(0, xs), t: Math.min.apply(0, ys), b: Math.max.apply(0, ys) };
+    };
+
+    /* the pointer is the flashlight; a tap lights a box, a tap on a lit box takes it down */
+    host.style.touchAction = 'pan-y';
+    host.addEventListener('pointermove', function (e) {
+      if (!en.is(view) || e.pointerType !== 'mouse') return;
+      var h = en.pick(e, pick)[0], it = h && h.object.__item;
+      host.style.cursor = it ? 'pointer' : '';
+      if (RM || open || !h) return;
+      goal.copy(h.point); lastIn = performance.now(); lock = null; en.wake(300);
+    });
+    host.addEventListener('pointerleave', function () { lastIn = 0; host.style.cursor = ''; });
+    var down = null;
+    host.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, type: e.pointerType }; });
+    host.addEventListener('pointerup', function (e) {
+      if (!down || !en.is(view)) { down = null; return; }
+      var d = down; down = null;
+      if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 10) return;
+      var h = en.pick(e, pick)[0], it = h && h.object.__item;
+      if (open) { if (it !== open) ui.putBack(); return; }
+      if (!it) return;
+      if (d.type !== 'mouse' && litItem() !== it) { view.light(it); return; }
+      ui.opener(null); view.open(it);
+    });
+    en.loaded(scene).then(function () { view.ready = true; en.wake(300); });
+    return view;
+  }
+
   var enP = null;
   function engine() { if (!enP) enP = M.ready().then(function (r) { return { en: r.T ? (V.en || (V.en = Engine(r.T))) : null, list: r.list }; }); return enP; }
 
@@ -628,53 +786,45 @@
   /* the DOM around the counter: keyboard buttons, the hover label, the box-out panel */
   function initCounter() {
     var stage = $('#ctr'); if (!stage) return;
-    var host = $('#ctrGl', stage);
+    var host = $('#ctrGl', stage), hero = $('#case') || stage;
     var boot = function () {
       engine().then(function (r) {
         if (!r.en) { stage.classList.add('no-gl'); return; }
         var en = r.en;
         var keys = document.createElement('div'); keys.className = 'ctr-keys';
-        var label = document.createElement('div'); label.className = 'ctr-label'; label.setAttribute('aria-hidden', 'true');
-        var ring = document.createElement('div'); ring.className = 'ctr-ring'; ring.setAttribute('aria-hidden', 'true');
-        var panel = document.createElement('div'); panel.className = 'ctr-panel'; panel.hidden = true;
-        panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Box out of the case');
-        stage.appendChild(keys); host.appendChild(label); host.appendChild(ring); stage.appendChild(panel);
-        var focused = null, opener = null, btns = [];
+        var panel = document.createElement('div'); panel.className = 'ctr-panel fl-tag'; panel.hidden = true;
+        panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'Box taken off the shelf');
+        stage.appendChild(keys); hero.appendChild(panel);
+        var opener = null, btns = [], shut = 0;
         var ui = {
           opener: function (b) { opener = b; },
           show: function (it) {
             var p = it.p;
             panel.innerHTML = '<p class="g">' + esc(E.gameName(p.game)) + '</p><h3 id="ctrT" tabindex="-1">' + esc(E.short(p)) + '</h3><p class="pr">' + money(p.price) + '</p>' +
-              '<p class="hint">Drag or use the arrow keys to turn it. Esc puts it back.</p><div class="acts"><button class="btn" type="button" data-a="add">Add to cart</button><a class="btn line" href="product.html?h=' + encodeURIComponent(p.h) + '">View details</a></div>' +
-              '<button class="x" type="button" data-a="close" aria-label="Put it back in the case">' + X + '</button>';
-            panel.hidden = false; stage.classList.add('opened');
+              '<div class="acts"><button class="btn" type="button" data-a="add">Add to cart</button><a class="btn line" href="product.html?h=' + encodeURIComponent(p.h) + '">View</a></div>' +
+              '<button class="x" type="button" data-a="close" aria-label="Put it back on the shelf">' + X + '</button>';
+            panel.hidden = false; hero.classList.add('opened'); shut = 0;
             requestAnimationFrame(function () { panel.classList.add('on'); var t = $('#ctrT', panel); if (t) t.focus({ preventScroll: true }); });
           },
-          hide: function () { panel.classList.remove('on'); stage.classList.remove('opened'); setTimeout(function () { if (!panel.classList.contains('on')) panel.hidden = true; }, 260); },
-          place: function (hot, open) {
-            var it = hot || (focused && !open ? focused : null);
-            if (!it) label.classList.remove('on'); else {
-              var rc = view.rect(it);
-              label.innerHTML = '<b>' + esc(E.short(it.p)) + '</b><span>' + money(it.p.price) + '</span>';
-              label.style.transform = 'translate(' + Math.round((rc.l + rc.r) / 2) + 'px,' + Math.round(rc.t - 10) + 'px) translate(-50%,-100%)';
-              label.classList.add('on');
-            }
-            if (focused && !open && keys.contains(document.activeElement)) {
-              var r2 = view.rect(focused);
-              ring.style.cssText = 'transform:translate(' + Math.round(r2.l - 8) + 'px,' + Math.round(r2.t - 8) + 'px);width:' + Math.round(r2.r - r2.l + 16) + 'px;height:' + Math.round(r2.b - r2.t + 16) + 'px';
-              ring.classList.add('on');
-            } else ring.classList.remove('on');
-          }
+          hide: function () { panel.classList.remove('on'); hero.classList.remove('opened'); shut = performance.now() + 260; setTimeout(function () { if (!panel.classList.contains('on')) panel.hidden = true; }, 260); },
+          closing: function () { return performance.now() < shut; },
+          place: function (rc) {
+            if (!rc || innerWidth <= 700) { panel.style.transform = ''; return; }
+            var W = hero.clientWidth, pw = panel.offsetWidth || 260, ph = panel.offsetHeight || 200;
+            var x = rc.r + 24; if (x + pw > W - 16) x = rc.l - 24 - pw;
+            var y = clamp((rc.t + rc.b) / 2 - ph / 2, 96, hero.clientHeight - ph - 16);
+            panel.style.transform = 'translate(' + Math.round(clamp(x, 16, W - pw - 16)) + 'px,' + Math.round(y) + 'px)';
+          },
+          putBack: function () { putBack(); }
         };
-        var view = counterView(en, r.list, host, ui);
+        var view = shelfView(en, r.list, host, ui);
         en.add(view);
         V.counter = view;
-        keys.innerHTML = view.items.map(function (it, i) { return '<button type="button" data-i="' + i + '">Open the case: ' + esc(E.short(it.p)) + ', ' + money(it.p.price) + '</button>'; }).join('');
+        keys.innerHTML = view.items.map(function (it, i) { return '<button type="button" data-i="' + i + '">Take down from the shelf: ' + esc(E.short(it.p)) + ', ' + money(it.p.price) + '</button>'; }).join('');
         btns = $$('button', keys);
         btns.forEach(function (b, i) {
           var it = view.items[i];
-          b.addEventListener('focus', function () { focused = it; view.walkTo(it); });
-          b.addEventListener('blur', function () { setTimeout(function () { if (!keys.contains(document.activeElement)) { focused = null; en.wake(100); } }, 0); });
+          b.addEventListener('focus', function () { view.light(it); });
           b.addEventListener('click', function () { opener = b; view.open(it); });
           b.addEventListener('keydown', function (e) {
             var n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : null;
@@ -683,25 +833,18 @@
         });
         var putBack = function () {
           var it = view.current(); view.close();
-          var b = opener && document.contains(opener) ? opener : (it ? btns[view.items.indexOf(it)] : null);
-          if (b) b.focus({ preventScroll: true });
+          var b = opener && document.contains(opener) ? opener : null;
+          if (b) b.focus({ preventScroll: true }); else if (it && panel.contains(document.activeElement)) document.activeElement.blur();
         };
-        stage.addEventListener('keydown', function (e) {
-          if (!view.isOpen()) return;
-          if (e.key === 'Escape') { e.preventDefault(); putBack(); }
-          else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.closest('.ctr-keys')) { e.preventDefault(); view.turn(e.key === 'ArrowLeft' ? -0.4 : 0.4); }
-        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && view.isOpen()) { e.preventDefault(); putBack(); } });
         panel.addEventListener('click', function (e) {
           var a = e.target.closest('[data-a]'); if (!a) return;
           if (a.getAttribute('data-a') === 'close') { putBack(); return; }
           var it = view.current(); if (!it) return;
-          var ms = view.add(); setTimeout(function () { V.add(it.p.h, 1, null); }, ms);
-          var b = opener && document.contains(opener) ? opener : btns[view.items.indexOf(it)]; if (b) b.focus({ preventScroll: true });
+          putBack(); V.add(it.p.h, 1, null);
         });
-        var walk = document.createElement('div'); walk.className = 'ctr-walk';
-        walk.innerHTML = '<button type="button" data-d="-1" aria-label="Walk left along the counter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><span>Drag to walk the counter, tap a box to open its case</span><button type="button" data-d="1" aria-label="Walk right along the counter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>';
-        stage.appendChild(walk);
-        walk.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) view.step(+b.getAttribute('data-d')); });
+        var hint = $('#flHint');
+        if (hint) hint.textContent = RM ? 'Tap or click a box to take it off the shelf.' : M.coarse ? 'Tap a box to light it, tap again to take it down.' : 'Your pointer is the flashlight. Click a lit box to take it down.';
         if (STILL) window.__still = view;
       });
     };
