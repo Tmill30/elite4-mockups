@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop all | Elite 4 Trading Cards (mockup V4)</title>
+<meta name="description" content="Shop singles, graded cards, sealed product and supplies at Elite 4 Trading Cards in Gibsonia, PA.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050D2F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v4.css">
+</head>
+<body data-page="shop">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<div class="pband"><div class="wrap"><div id="band"></div><div class="qchips" id="qchips" role="group" aria-label="Quick filters"></div></div></div>
+<div class="wrap shop">
+  <aside class="filters" id="filters" aria-label="Filters">
+    <div class="sheet-h"><b>Filter and sort</b><button class="x" type="button" id="fclose" aria-label="Close filters"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+    <div class="fbody" id="fbody"></div>
+    <div class="sheet-f"><button class="btn line" type="button" data-clearall>Clear all</button><button class="btn" type="button" id="sheetN">Show results</button></div>
+  </aside>
+  <div id="results">
+    <div class="fbtn"><button class="btn" type="button" id="fopen" aria-controls="filters" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3"/></svg>Filter and sort <span class="n" id="fcount"></span></button></div>
+    <div class="toolbar">
+      <p class="cnt" id="cnt" aria-live="polite"></p>
+      <div class="seg" id="viewSeg" role="group" aria-label="Layout"><button type="button" data-view="grid" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="11" y="3" width="6" height="6" rx="1"/><rect x="3" y="11" width="6" height="6" rx="1"/><rect x="11" y="11" width="6" height="6" rx="1"/></svg><span>Grid</span></button><button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span>List</span></button></div>
+      <div class="sortw wide"><label for="sortD">Sort by</label><select id="sortD"></select></div>
+    </div>
+    <div class="applied" id="applied" aria-label="Applied filters" hidden></div>
+    <div class="lgrid" id="grid"></div>
+    <nav class="pager" id="pager" aria-label="Pages"></nav>
+    <p class="showing" id="showing"></p>
+  </div>
+</div>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v4.js"></script>
+</body>
+</html>

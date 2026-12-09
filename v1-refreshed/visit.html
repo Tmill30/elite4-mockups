@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visit and contact | Elite 4 Trading Cards (mockup V1)</title>
+<meta name="description" content="Hours, directions and contact for Elite 4 Trading Cards in Gibsonia, PA.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v1.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "Elite 4 Trading Cards", "telephone": "+1-412-499-3525", "email": "e4tradingcards@gmail.com", "url": "https://elite4tradingcards.com", "address": {"@type": "PostalAddress", "streetAddress": "5321 William Flinn Hwy, Suite 2", "addressLocality": "Gibsonia", "addressRegion": "PA", "postalCode": "15044", "addressCountry": "US"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday"], "opens": "10:30", "closes": "17:30"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "10:30", "closes": "18:30"}]}</script>
+</head>
+<body data-page="visit">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<div class="pband"><div class="wrap"><nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="index.html">Home</a></li><li><span aria-current="page">Visit and contact</span></li></ol></nav><h1>Visit and contact</h1><p>5321 William Flinn Hwy, Suite 2, Gibsonia, PA 15044</p></div></div>
+<div class="wrap">
+  <div class="two">
+    <div>
+      <div class="card2">
+        <h2>Hours</h2>
+        <span class="openb" id="openb"></span>
+        <dl class="hours" id="hoursDl"></dl>
+        <div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Elite+4+Trading+Cards+5321+William+Flinn+Hwy+Suite+2+Gibsonia+PA+15044" target="_blank" rel="noopener">Get directions</a><a class="btn line" href="tel:+14124993525">Call 412-499-3525</a></div>
+        <div class="mapbox" id="mapbox"><div class="mapart" aria-hidden="true"></div><div class="pin" aria-hidden="true"><b>Elite 4 Trading Cards</b><i></i></div><button class="btn sm light load" type="button" id="loadMap">Load Google map</button></div>
+      </div>
+      <div class="card2">
+        <h2>Today at the shop</h2>
+        <div id="todayEv"></div>
+      </div>
+    </div>
+    <div class="card2" id="form" tabindex="-1">
+      <h2>Contact us</h2>
+      <p>Questions about a product, an event or selling cards? Send a note.</p>
+      <form class="form" id="contactForm">
+        <div class="two2">
+          <label>Name<input id="cname" autocomplete="name" data-req="Enter your name."><span class="err"></span></label>
+          <label>Email<input id="cemail" type="email" autocomplete="email" data-req="Enter your email."><span class="err"></span></label>
+        </div>
+        <label>Topic<select id="ctopic"><option value="product">A product</option><option value="event">An event</option><option value="sell">Selling cards</option><option value="other">Something else</option></select></label>
+        <label>Message<textarea id="cmsg" data-req="Write a message."></textarea><span class="err"></span></label>
+        <button class="btn" type="submit">Send message</button>
+      </form>
+      <p class="sent" id="contactSent" tabindex="-1" role="status" hidden>Mockup: not sent. On the live site this goes to the shop's email.</p>
+      <p class="muted cnote">Or call <a class="link" href="tel:+14124993525">412-499-3525</a>, or email <a class="link" href="mailto:e4tradingcards@gmail.com">e4tradingcards@gmail.com</a>.</p>
+    </div>
+  </div>
+</div>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v1.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop all | Elite 4 Trading Cards (mockup V3)</title>
+<meta name="description" content="Shop singles, sealed product, graded cards and tabletop at Elite 4 Trading Cards in Gibsonia, PA.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v3.css">
+</head>
+<body data-page="shop">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<div class="pband" id="pband"><div class="wrap" id="band"></div></div>
+<div class="wrap shop">
+  <div class="fbar" id="fbar" aria-label="Filters" role="region">
+    <div class="chiprail" id="gchips" role="group" aria-label="Filter by game"></div>
+    <div class="tbar">
+      <div class="drops" id="drops"></div>
+      <div class="sortw"><label for="sortD">Sort by</label><select id="sortD"></select></div>
+    </div>
+  </div>
+  <div class="fbtn"><button class="btn" type="button" id="fopen" aria-controls="sheet" aria-expanded="false">Filter and sort <span class="n" id="fcount"></span></button></div>
+  <div class="applied" id="applied" aria-label="Applied filters"></div>
+  <p class="cnt" id="cnt" aria-live="polite"></p>
+  <div class="grid" id="grid"></div>
+  <nav class="pager" id="pager" aria-label="Pages"></nav>
+</div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Filter and sort" inert>
+  <div class="sheet-h"><b>Filter and sort</b><button class="x" type="button" id="fclose" aria-label="Close filters"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button></div>
+  <div class="sheet-b" id="sheetB"></div>
+  <div class="sheet-f"><button class="btn line" type="button" data-clearall>Clear all</button><button class="btn" type="button" id="sheetN">Show results</button></div>
+</div>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v3.js"></script>
+</body>
+</html>

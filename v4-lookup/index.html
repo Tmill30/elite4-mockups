@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elite 4 Trading Cards | Card lookup, Gibsonia, PA (mockup V4)</title>
+<meta name="description" content="Look up Pokémon singles and graded cards by name, set code or grade at Elite 4 Trading Cards in Gibsonia, PA.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050D2F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v4.css">
+<link rel="preload" as="image" href="../assets/hero/pre_etb.webp" fetchpriority="high">
+</head>
+<body data-page="home">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<section class="desk" aria-labelledby="h1">
+  <div class="desk-in wrap">
+    <div class="dtx">
+      <h1 id="h1">Look up any card in the shop</h1>
+      <p class="lede" id="heroSub">Search singles and graded cards by name, set code, card number or grade.</p>
+      <form class="look" id="look" role="search" action="shop.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label class="sr" for="lq">Look up a card</label><input id="lq" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Card name, set code or grade" aria-controls="resGrid" aria-describedby="heroSub"><button class="btn" type="submit">Search</button></form>
+      <div class="try" id="try"></div>
+      <div class="qchips" id="qchips" role="group" aria-label="Narrow the results below"></div>
+      <a class="alllink" href="shop.html">Shop all products</a>
+    </div>
+    <div class="art" id="art" role="group" aria-label="Sealed products in stock"></div>
+  </div>
+</section>
+<section class="res wrap" aria-labelledby="resH">
+  <div class="sh"><div><h2 id="resH">Newest singles and slabs</h2><p id="resP" aria-live="polite"></p></div><a class="more" id="resAll" href="shop.html">Shop all</a></div>
+  <div class="lgrid" id="resGrid"></div>
+</section>
+<section class="hand" aria-labelledby="h-hand">
+  <div class="wrap">
+    <div class="sh"><div><h2 id="h-hand">Shop by game</h2><p id="handP">The ten games with the most in stock, dealt as a hand. Pick a card to see everything we have for it.</p></div></div>
+    <ul class="fan" id="fan" aria-label="Games"></ul>
+    <div class="deckbar" id="deckbar" hidden><button class="dk" type="button" id="dkPrev" aria-label="Previous game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><p id="dkStat" aria-live="polite"></p><button class="dk" type="button" id="dkNext" aria-label="Next game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  </div>
+</section>
+<section class="setsec" aria-labelledby="h-sets">
+  <div class="wrap">
+    <div class="sh"><div><h2 id="h-sets">Shop by set</h2><p>The sets with the most singles and graded cards in stock right now.</p></div></div>
+    <ol class="sets" id="sets"></ol>
+  </div>
+</section>
+<section class="slabsec" aria-labelledby="h-graded"><div class="wrap">
+  <div class="sh"><div><h2 id="h-graded">Graded cards</h2><p>Slabs from PSA, CGC, TAG and BGS. Graded cards are one of one.</p></div><div class="pills" id="gchips"></div></div>
+  <div class="lgrid one" id="slabs"></div>
+</div></section>
+<section class="sec wrap" aria-labelledby="h-sealed">
+  <div class="sh"><div><h2 id="h-sealed">Sealed boxes and packs</h2><p>Booster boxes, Elite Trainer Boxes and bundles in stock now.</p></div><a class="more" href="shop.html?type=Sealed">Shop all sealed</a></div>
+  <div class="lgrid one" id="sealed"></div>
+</section>
+<section class="atshop" aria-label="At the shop">
+  <div class="wrap trio">
+    <div class="t-week">
+      <h2>This week at the shop</h2>
+      <ul class="wk" id="week"></ul>
+      <div class="acts"><a class="btn" href="events.html">Full calendar</a><a class="btn line" href="https://elite4tradingcards.com/pages/tournament-sign-up" target="_blank" rel="noopener">Join on Discord</a></div>
+    </div>
+    <div class="t-sell">
+      <h2>Selling cards?</h2>
+      <ol class="steps">
+        <li>Export a CSV of your cards from TCGplayer or Collectr.</li>
+        <li>Email it to <a class="link" href="mailto:e4tradingcards@gmail.com?subject=Selling%20my%20collection">e4tradingcards@gmail.com</a>.</li>
+      </ol>
+      <p>Sealed product is bought at 70 to 90 percent of market.</p>
+      <a class="btn line" href="sell.html">How selling works</a>
+    </div>
+    <div class="t-visit">
+      <h2>Visit the shop</h2>
+      <span class="openb" id="openb"></span>
+      <p><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Elite+4+Trading+Cards+5321+William+Flinn+Hwy+Suite+2+Gibsonia+PA+15044" target="_blank" rel="noopener">5321 William Flinn Hwy, Suite 2<br>Gibsonia, PA 15044</a></p>
+      <p class="hrs2">Monday to Tuesday, 10:30 AM to 5:30 PM<br>Wednesday to Sunday, 10:30 AM to 6:30 PM</p>
+      <a class="btn line" href="visit.html">Hours and contact</a>
+    </div>
+  </div>
+</section>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v4.js"></script>
+</body>
+</html>

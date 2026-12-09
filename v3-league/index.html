@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elite 4 Trading Cards | Game nights and cards in Gibsonia, PA (mockup V3)</title>
+<meta name="description" content="Trading card and tabletop games in Gibsonia, PA. See this week's game nights, then shop Pokémon, Magic, Lorcana, One Piece and more.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v3.css">
+</head>
+<body data-page="home">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<section class="lw" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="lw-head">
+      <div><h1 id="h1">Game nights this week at Elite 4</h1><p id="lwSub">Trading card and tabletop games in Gibsonia, PA.</p></div>
+      <div class="lw-acts"><a class="btn" href="shop.html">Shop all</a><a class="btn line" href="events.html">Full calendar</a></div>
+    </div>
+    <div class="lw-grid">
+      <article class="tonight" id="tonight" aria-label="Tonight at the shop"></article>
+      <div class="strip-wrap"><div class="strip" id="strip" role="list" aria-label="This week, day by day"></div></div>
+    </div>
+  </div>
+</section>
+<section class="lineup" id="lineup" aria-labelledby="h-lineup">
+  <div class="wrap lu-head">
+    <div><h2 id="h-lineup">This week's lineup</h2><p><span id="lineupN">Every game</span> playing at the shop in the next 7 days. The poster opens that game's shelf. The stub saves the night to your calendar.</p></div>
+    <span class="rnav"><button type="button" class="ib" id="wallPrev" aria-label="Scroll the posters back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><button type="button" class="ib" id="wallNext" aria-label="Scroll the posters forward"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button></span>
+  </div>
+  <div class="wall-rail" id="wallRail"><ul class="wall" id="wall" aria-label="Game posters, one per game playing this week"></ul></div>
+</section>
+<section class="gsec-intro wrap" aria-labelledby="h-games">
+  <h2 id="h-games">Shop by game night</h2>
+  <p>Each game starts with its next night at the shop, then what's on the shelf for it.</p>
+</section>
+<div id="gsecs"></div>
+<section class="idx" aria-labelledby="h-idx">
+  <div class="wrap">
+    <div class="sh"><h2 id="h-idx">Every game on our shelves</h2><p>Each game keeps its color across the site: on the calendar, on product cards and in the filters.</p></div>
+    <div class="idx-grid" id="gindex"></div>
+    <div class="types" id="types" aria-label="Shop by type"></div>
+  </div>
+</section>
+<section class="vs wrap" aria-label="Visit and sell">
+  <div class="vs-visit">
+    <h2>Visit the shop</h2>
+    <p class="addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=Elite+4+Trading+Cards+5321+William+Flinn+Hwy+Suite+2+Gibsonia+PA+15044" target="_blank" rel="noopener">5321 William Flinn Hwy, Suite 2<br>Gibsonia, PA 15044</a></p>
+    <span class="openb" id="openb"></span>
+    <table class="hrs" id="hrs"><caption class="sr">Store hours</caption></table>
+    <div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Elite+4+Trading+Cards+5321+William+Flinn+Hwy+Suite+2+Gibsonia+PA+15044" target="_blank" rel="noopener">Get directions</a><a class="btn line" href="visit.html">Contact us</a></div>
+  </div>
+  <div class="vs-sell">
+    <h2>Sell your collection</h2>
+    <ol class="steps">
+      <li>Export a CSV of your cards from TCGplayer or Collectr.</li>
+      <li>Email it to <a class="link" href="mailto:e4tradingcards@gmail.com?subject=Selling%20my%20collection">e4tradingcards@gmail.com</a>.</li>
+      <li>We reply with an offer. Sealed product is bought at 70 to 90 percent of market.</li>
+    </ol>
+    <a class="btn line" href="sell.html">How selling works</a>
+  </div>
+</section>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v3.js"></script>
+</body>
+</html>

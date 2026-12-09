@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Events | Elite 4 Trading Cards (mockup V1)</title>
+<meta name="description" content="League nights, open play and release events at Elite 4 Trading Cards in Gibsonia, PA.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v1.css">
+</head>
+<body data-page="events">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<div class="pband"><div class="wrap"><nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="index.html">Home</a></li><li><span aria-current="page">Events</span></li></ol></nav><h1>Events</h1><p>League nights, open play and release events at the shop in Gibsonia. Sign up for events on our Discord.</p></div></div>
+<div class="wrap">
+  <div class="evtop" id="evtop"></div>
+  <div class="evtools">
+    <div class="seg" id="seg" role="group" aria-label="Calendar view"><button type="button" data-v="week">Week</button><button type="button" data-v="list">List</button></div>
+    <div class="wnav"><button type="button" id="wprev" aria-label="Earlier"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button><b id="wlab" aria-live="polite"></b><button type="button" id="wnext" aria-label="Later"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button><button class="btn sm gray wtoday" type="button" id="wtoday">This week</button></div>
+  </div>
+  <div class="gchips" id="gchips" role="group" aria-label="Show events for a game"></div>
+  <div id="cal"></div>
+</div>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v1.js"></script>
+</body>
+</html>

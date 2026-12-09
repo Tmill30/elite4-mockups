@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elite 4 Trading Cards | Gibsonia, PA (mockup V1)</title>
+<meta name="description" content="Trading card games and tabletop in Gibsonia, PA. Pokémon, One Piece, Lorcana, Magic and more. Order online for pickup or shipping.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v1.css">
+<link rel="preload" as="image" href="../assets/hero/dri_box.webp" fetchpriority="high">
+</head>
+<body data-page="home">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<section class="hero" id="hero" aria-roledescription="carousel" aria-label="Featured sealed products">
+  <div class="plinth" aria-hidden="true"></div>
+  <div id="slides"></div>
+  <button class="arr p" type="button" id="prev" aria-label="Previous slide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+  <button class="arr n" type="button" id="next" aria-label="Next slide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+  <div class="hctl"><div class="dots" id="dots"></div></div>
+</section>
+
+<section class="ringsec" id="ringsec" aria-labelledby="h-games">
+  <div class="sh"><div><h2 id="h-games">Shop by game</h2><p>Pick a game. Counts are what we have in stock today.</p></div><a class="more" href="shop.html" id="allGamesLink">All games</a></div>
+  <div class="ring" id="ring">
+    <div class="rstage" id="rstage" role="group" aria-label="Games. Use the arrow keys to turn the ring."><div class="rfloor" aria-hidden="true"></div><div class="rspot" aria-hidden="true"></div></div>
+    <div class="rarc" aria-hidden="true"></div>
+    <button class="rarr p" type="button" id="rprev" aria-label="Previous game"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+    <button class="rarr n" type="button" id="rnext" aria-label="Next game"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+  </div>
+  <div class="rcap" id="rcap"></div>
+  <nav class="rtypes" aria-label="Shop by type"><span>Or shop by type</span><div id="rtypes"></div></nav>
+</section>
+
+<section class="band" aria-labelledby="h-graded">
+  <div class="sh"><div><h2 id="h-graded">Graded cards</h2><p id="gradedNote"></p></div><a class="more" id="gradedAll" href="shop.html?type=Graded">Shop all graded</a></div>
+  <div class="graders" id="graders" role="group" aria-label="Show slabs by grader"></div>
+  <div class="slabs" id="slabs"></div>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-sealed">
+  <div class="sh"><div><h2 id="h-sealed">Sealed by game</h2><p>Booster boxes, Elite Trainer Boxes and bundles in stock now.</p></div><a class="more" id="shopAll" href="shop.html?type=Sealed">Shop all sealed</a></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Pick a game"></div>
+  <div class="shelf" id="shelf" role="tabpanel"></div>
+  <p class="lnote" id="lnote"></p>
+</section>
+
+<section class="night" aria-labelledby="h-week">
+  <div class="sh"><div><h2 id="h-week">This week at the shop</h2><p>League nights and open play from the store calendar. Sign up on Discord.</p></div></div>
+  <div class="week" id="week"></div>
+  <div class="ctas"><a class="btn light" href="events.html">Full calendar</a><a class="btn ghost" href="https://elite4tradingcards.com/pages/tournament-sign-up" target="_blank" rel="noopener">Sign up on Discord</a></div>
+</section>
+
+<section class="sec wrap" aria-label="Sell and visit">
+  <div class="duo">
+    <div class="sell">
+      <h2>Sell your collection</h2>
+      <p>Send us a list of what you have and we will make an offer.</p>
+      <ol class="steps">
+        <li>Export a CSV of your cards from TCGplayer or Collectr.</li>
+        <li>Email it to e4tradingcards@gmail.com.</li>
+        <li>Sealed product is bought at 70 to 90 percent of market.</li>
+      </ol>
+      <a class="btn light" href="sell.html">How selling works</a>
+    </div>
+    <div class="visit">
+      <h2>Visit the shop</h2>
+      <span class="openb" id="openb"></span>
+      <p>5321 William Flinn Hwy, Suite 2, Gibsonia, PA 15044</p>
+      <dl class="hours" id="hoursDl"></dl>
+      <div class="row"><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Elite+4+Trading+Cards+5321+William+Flinn+Hwy+Suite+2+Gibsonia+PA+15044" target="_blank" rel="noopener">Get directions</a><a class="btn line" href="visit.html">Hours and contact</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v1.js"></script>
+</body>
+</html>

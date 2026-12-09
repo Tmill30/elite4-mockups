@@ -1,0 +1,202 @@
+[
+ {
+  "key": "po_etb",
+  "game": "Pokémon",
+  "handle": "pokemon-tcg-mega-evolutions-me3-perfect-order-elite-trainer",
+  "title": "Perfect Order Elite Trainer Box",
+  "aspect": 1.049,
+  "w": 839,
+  "h": 800,
+  "inCatalog": true
+ },
+ {
+  "key": "mcx_upc",
+  "game": "Pokémon",
+  "handle": "mega-charizard-x-ex-ultra-premium-collection-miscellaneous-cards-products-mcap",
+  "title": "Mega Charizard X ex Ultra-Premium Collection",
+  "aspect": 1.418,
+  "w": 1000,
+  "h": 705,
+  "inCatalog": true
+ },
+ {
+  "key": "pre_etb",
+  "game": "Pokémon",
+  "handle": "prismatic-evolutions-elite-trainer-box-sv-prismatic-evolutions-pre-1",
+  "title": "Prismatic Evolutions Elite Trainer Box",
+  "aspect": 1.049,
+  "w": 1000,
+  "h": 953,
+  "inCatalog": true
+ },
+ {
+  "key": "meg_pc",
+  "game": "Pokémon",
+  "handle": "mega-evolution-pokemon-center-elite-trainer-box-exclusive-mega-lucario-me01-mega-evolution-meg-1",
+  "title": "Mega Evolution Pokémon Center ETB",
+  "aspect": 1.057,
+  "w": 870,
+  "h": 823,
+  "inCatalog": true
+ },
+ {
+  "key": "dri_box",
+  "game": "Pokémon",
+  "handle": "destined-rivals-booster-box-sv10-destined-rivals-dri",
+  "title": "Destined Rivals Booster Box",
+  "aspect": 0.73,
+  "w": 730,
+  "h": 1000,
+  "inCatalog": true
+ },
+ {
+  "key": "abyss",
+  "game": "Japanese Pokémon",
+  "handle": "abyss-eye-booster-box-m5-abyss-eye-m5",
+  "title": "Abyss Eye Booster Box (Japanese)",
+  "aspect": 0.852,
+  "w": 852,
+  "h": 1000,
+  "inCatalog": true
+ },
+ {
+  "key": "op_her",
+  "game": "One Piece",
+  "handle": "gift-collection-one-piece-heroines-set-one-piece-promotion-cards-op-pr",
+  "title": "One Piece Heroines Gift Collection",
+  "aspect": 0.944,
+  "w": 940,
+  "h": 996,
+  "inCatalog": true
+ },
+ {
+  "key": "lor_hyp",
+  "game": "Lorcana",
+  "handle": "disney-lorcana-hyperia-city-booster-box-hyperia-city-14",
+  "title": "Lorcana Hyperia City Booster Box",
+  "aspect": 1.15,
+  "w": 891,
+  "h": 775,
+  "inCatalog": true
+ },
+ {
+  "key": "rb_rad",
+  "game": "Riftbound",
+  "handle": "radiance-booster-display-radiance-rad",
+  "title": "Riftbound Radiance Booster Display",
+  "aspect": 0.76,
+  "w": 752,
+  "h": 990,
+  "inCatalog": true
+ },
+ {
+  "key": "mtg_ava",
+  "game": "Magic",
+  "handle": "avatar-the-last-airbender-play-booster-display-avatar-the-last-airbender-tla",
+  "title": "Avatar: The Last Airbender Play Booster Display",
+  "aspect": 1.138,
+  "w": 956,
+  "h": 840,
+  "inCatalog": true
+ },
+ {
+  "key": "ua_jjk",
+  "game": "Union Arena",
+  "handle": "jujutsu-kaisen-booster-box-ue03bt-jujutsu-kaisen-ue03bt",
+  "title": "Union Arena Jujutsu Kaisen Booster Box",
+  "aspect": 0.796,
+  "w": 771,
+  "h": 969,
+  "inCatalog": true
+ },
+ {
+  "key": "sw_hw",
+  "game": "Star Wars",
+  "handle": "homeworlds-carbonite-edition-booster-display-homeworlds-hmw",
+  "title": "Homeworlds Carbonite Edition Display",
+  "aspect": 0.678,
+  "w": 678,
+  "h": 1000,
+  "inCatalog": true
+ },
+ {
+  "key": "w40k",
+  "game": "Warhammer 40k",
+  "handle": "warhammer-40k-introductory-set",
+  "title": "Warhammer 40k: Introductory set",
+  "aspect": 0.775,
+  "w": 529,
+  "h": 683,
+  "inCatalog": true
+ },
+ {
+  "key": "aos",
+  "game": "Warhammer AoS",
+  "handle": "warhammer-age-of-sigmar-hedonites-of-slaanesh",
+  "title": "Warhammer: Age of Sigmar Hedonites of Slaanesh",
+  "aspect": 0.688,
+  "w": 375,
+  "h": 545,
+  "inCatalog": true
+ },
+ {
+  "key": "mal",
+  "game": "Malediction",
+  "handle": "malediction-two-player-starter-box-sigrith-vs-thundersteps",
+  "title": "Malediction: Two Player Starter Box Sigrith Vs. Thundersteps",
+  "aspect": 1.111,
+  "w": 549,
+  "h": 494,
+  "inCatalog": true
+ },
+ {
+  "key": "sc",
+  "game": "StarCraft",
+  "handle": "starcraft-protoss-starter-set-founders-edition",
+  "title": "StarCraft: Protoss Starter Set - Founders Edition",
+  "aspect": 0.817,
+  "w": 575,
+  "h": 704,
+  "inCatalog": true
+ },
+ {
+  "key": "bt",
+  "game": "BattleTech",
+  "handle": "battletech-kurita-command-lance-force-pack",
+  "title": "Battletech: Kurita Command Lance Force Pack",
+  "aspect": 1.281,
+  "w": 1200,
+  "h": 937,
+  "inCatalog": true
+ },
+ {
+  "key": "ygo",
+  "game": "Yu-Gi-Oh!",
+  "handle": "battles-of-legend-glorious-gallery-booster-box-1st-edition-battles-of-legend-glorious-gallery-blgg",
+  "title": "Battles of Legend: Glorious Gallery Booster Box [1st Edition] - Battles of Legend: Glorious Gallery (BLGG)",
+  "aspect": 1.073,
+  "w": 990,
+  "h": 923,
+  "inCatalog": true
+ },
+ {
+  "key": "gun",
+  "game": "Gundam",
+  "handle": "gundam-starter-deck-12-raging-onslaught",
+  "title": "Gundam Starter Deck 12: Raging Onslaught",
+  "aspect": 0.675,
+  "w": 674,
+  "h": 999,
+  "inCatalog": true
+ },
+ {
+  "key": "ga",
+  "game": "Grand Archive",
+  "handle": "distorted-reflection-alter-edition-booster-box-distorted-reflections-alter-edition-dtrae",
+  "title": "Distorted Reflection Alter Edition Booster Box - Distorted Reflections Alter Edition (DTRAE)",
+  "aspect": 1.459,
+  "w": 998,
+  "h": 684,
+  "inCatalog": true
+ }
+]

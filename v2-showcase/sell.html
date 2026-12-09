@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sell your collection | Elite 4 Trading Cards (mockup V2)</title>
+<meta name="description" content="Sell your cards and sealed product to Elite 4 Trading Cards. Export a CSV from TCGplayer or Collectr and email it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050D2F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.shopify.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/logo-crop.png">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body data-page="sell">
+<div id="chrome"></div>
+<main id="main" tabindex="-1">
+<div class="pband"><div class="wrap"><nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="index.html">Home</a></li><li><span aria-current="page">Sell your collection</span></li></ol></nav><h1>Sell your collection</h1><p>Send us a list of your cards or sealed product and we will make an offer.</p></div></div>
+<div class="wrap">
+  <div class="two">
+    <div class="steps-col">
+      <h2>How it works</h2>
+      <ol class="bsteps">
+        <li><b>Export your list</b><span>Make a CSV of your cards in TCGplayer or Collectr.</span></li>
+        <li><b>Email it to us</b><span>Send the CSV to <a class="link" href="mailto:e4tradingcards@gmail.com?subject=Selling%20my%20collection">e4tradingcards@gmail.com</a>.</span></li>
+        <li><b>Get an offer</b><span>We look over the list and reply with an offer.</span></li>
+      </ol>
+      <div class="sealednote"><h3>Sealed product</h3><p>We buy sealed product at 70 to 90% of market price.</p></div>
+    </div>
+    <div class="panel2">
+      <h2>Send your list</h2>
+      <p>On the live site this sends your list to the shop. In this mockup nothing is sent.</p>
+      <form class="form" id="sellForm">
+        <div class="two2">
+          <label>Name<input id="sname" autocomplete="name" data-req="Enter your name."><span class="err"></span></label>
+          <label>Email<input id="semail" type="email" autocomplete="email" data-req="Enter your email."><span class="err"></span></label>
+        </div>
+        <label>What are you selling?<select id="skind"><option>Singles</option><option>Graded cards</option><option>Sealed product</option><option>A mix</option></select></label>
+        <label class="drop" id="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>Add your CSV</b><span>Drag it here or choose a file</span><input class="sr" type="file" id="csv" accept=".csv,text/csv"></label>
+        <div class="fileok" id="fileok" role="status" hidden></div>
+        <label>Notes<textarea id="snotes" placeholder="Anything we should know"></textarea></label>
+        <button class="btn" type="submit">Send list</button>
+      </form>
+      <p class="sent" id="sellSent" tabindex="-1" role="status" hidden>Mockup: not sent. On the live site your list goes to the shop by email.</p>
+      <p class="muted cnote">Or email it yourself: <a class="link" href="mailto:e4tradingcards@gmail.com?subject=Selling%20my%20collection">e4tradingcards@gmail.com</a></p>
+    </div>
+  </div>
+</div>
+</main>
+<div id="foot"></div>
+<script src="../assets/e/catalog.js"></script>
+<script src="../assets/e/events.js"></script>
+<script src="../assets/e/engine.js"></script>
+<script src="v2.js"></script>
+</body>
+</html>
