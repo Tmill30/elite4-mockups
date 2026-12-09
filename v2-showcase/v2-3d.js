@@ -572,12 +572,14 @@
     });
     var view = { host: host, scene: scene, cam: cam, ready: false };
     view.live = function () { return sec.classList.contains('fly'); };
-    var prog = function () { var r = sec.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? clamp(-r.top / span, 0, 1) * (LV - 1) : 0; };
-    var yaw = 0, links = [];
+    /* scroll holds at each pair of cases, then eases to the next; the camera follows smoothly so a fast flick never jumps */
+    var prog = function () { var r = sec.getBoundingClientRect(), span = r.height - innerHeight, p = span > 0 ? clamp(-r.top / span, 0, 1) * (LV - 1) : 0, l = Math.floor(p); return l >= LV - 1 ? LV - 1 : l + ease(clamp((p - l - 0.3) / 0.4, 0, 1)); };
+    var pc = null, yaw = 0, links = [];
     var drag = dragger(host, { skip: function (e) { return !en.is(view) || e.target.closest('a'); }, move: function (dx) { yaw = clamp(yaw - dx * 0.0035, -0.75, 0.75); en.wake(100); } });
     view.frame = function (dt) {
-      var p = prog(), busy = drag.update(dt);
-      var z = -p * D + 3.05;
+      var pt = prog(), busy = drag.update(dt);
+      if (pc == null || RM) pc = pt; else { pc += (pt - pc) * Math.min(1, dt * 5); if (Math.abs(pt - pc) > 0.0015) busy = true; else pc = pt; }
+      var p = pc, z = -p * D + 3.05;
       cam.position.set(0, 1.3, z);
       cam.lookAt(Math.sin(yaw) * 3, 0.55, z - Math.cos(yaw) * 3);
       cs.forEach(function (c) { c.grp.visible = c.l * -D < z - 0.6; });
@@ -585,7 +587,7 @@
     };
     var wpos = new T.Vector3();
     view.after = function () {
-      var p = prog(), s = en.size();
+      var p = pc == null ? prog() : pc, s = en.size();
       cs.forEach(function (c, i) {
         var a = links[i]; if (!a) return;
         c.grp.updateMatrixWorld(); wpos.copy(c.anchor).applyMatrix4(c.grp.matrixWorld);

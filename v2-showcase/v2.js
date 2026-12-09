@@ -476,9 +476,9 @@
     var sec = $('#aisle'); if (!sec) return;
     var cases = $$('.gc', sec), idx = $$('.ai-idx li', sec);
     var flyMQ = matchMedia('(min-width: 1000px) and (min-height: 620px)');
-    var CSSDRIVE = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
+    var CSSDRIVE = false; /* JS drives --p so the walk can hold at each pair of cases */
     var raf = 0, io = null, fly = false;
-    var prog = function () { var r = sec.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) * (LV - 1) : 0; };
+    var prog = function () { var r = sec.getBoundingClientRect(), span = r.height - innerHeight, p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) * (LV - 1) : 0, l = Math.floor(p), f = Math.min(1, Math.max(0, (p - l - 0.3) / 0.4)); return l >= LV - 1 ? LV - 1 : l + f * f * (3 - 2 * f); };
     function paint() {
       raf = 0;
       var p = prog(), cur = Math.min(LV - 1, Math.ceil(p - 0.28));

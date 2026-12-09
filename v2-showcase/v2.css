@@ -838,7 +838,7 @@ body.has-bar .mock{bottom:98px}
 .gc:hover .gc-plate{background:var(--navy-3)}
 
 /* wide screens: walk forward through the cases as you scroll */
-.aisle.fly{height:calc(100svh + (var(--lv) - 1) * 48svh)}
+.aisle.fly{height:calc(100svh + (var(--lv) - 1) * 85svh)}
 .aisle.fly .ai-pin{position:sticky;top:0;height:100svh;overflow:hidden;padding-top:var(--hh)}
 .aisle.fly .ai-in{height:100%}
 .aisle.fly.css{view-timeline:--ai block}
